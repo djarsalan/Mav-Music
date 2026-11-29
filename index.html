@@ -79,10 +79,10 @@
       </form>
 
       <div class="flex gap-2 overflow-x-auto pb-1">
-        <button onclick="quickSearch('Persian Deep House Remix 24/7')" class="glass hover:border-violet-500/50 text-zinc-300 text-xs px-3.5 py-1.5 rounded-xl shrink-0 cursor-pointer">ریمیکس فارسی</button>
+        <button onclick="quickSearch('Persian Deep House Remix')" class="glass hover:border-violet-500/50 text-zinc-300 text-xs px-3.5 py-1.5 rounded-xl shrink-0 cursor-pointer">ریمیکس فارسی</button>
         <button onclick="quickSearch('Relaxing Ambient Night Music')" class="glass hover:border-violet-500/50 text-zinc-300 text-xs px-3.5 py-1.5 rounded-xl shrink-0 cursor-pointer">آرامش‌بخش شبانه</button>
-        <button onclick="quickSearch('Persian Nostalgia Hits')" class="glass hover:border-violet-500/50 text-zinc-300 text-xs px-3.5 py-1.5 rounded-xl shrink-0 cursor-pointer">نوستالژی ایرانی</button>
-        <button onclick="quickSearch('Lofi Chill Beats Radio')" class="glass hover:border-violet-500/50 text-zinc-300 text-xs px-3.5 py-1.5 rounded-xl shrink-0 cursor-pointer">Lofi & Chill</button>
+        <button onclick="quickSearch('Ebi Shadmehr Persian Hits')" class="glass hover:border-violet-500/50 text-zinc-300 text-xs px-3.5 py-1.5 rounded-xl shrink-0 cursor-pointer">نوستالژی ایرانی</button>
+        <button onclick="quickSearch('Lofi Chill Beats Mix')" class="glass hover:border-violet-500/50 text-zinc-300 text-xs px-3.5 py-1.5 rounded-xl shrink-0 cursor-pointer">Lofi & Chill</button>
       </div>
     </section>
 
@@ -92,14 +92,14 @@
       </div>
       <div class="space-y-2 text-center sm:text-right flex-1">
         <span class="text-[11px] font-bold text-violet-300 bg-violet-500/15 px-2.5 py-1 rounded-full">در حال پخش روی استریم M.A.V</span>
-        <h3 id="now-playing-title" class="text-base sm:text-lg font-bold text-white leading-snug">یک آهنگ انتخاب یا جستجو کنید</h3>
+        <h3 id="now-playing-title" class="text-base sm:text-lg font-bold text-white leading-snug">در حال بارگذاری لیست موزیک...</h3>
         <p id="now-playing-channel" class="text-xs text-zinc-400">آماده اتصال به ورودی صدای Clubdeck</p>
       </div>
     </section>
 
     <section class="space-y-3">
       <div class="flex items-center justify-between">
-        <h3 id="list-heading" class="text-sm font-bold text-zinc-300">پلی‌لیست پیشنهادی شروع (کلیک برای پخش)</h3>
+        <h3 id="list-heading" class="text-sm font-bold text-zinc-300">پلی‌لیست فعال یوتیوب (کلیک برای پخش)</h3>
         <span id="queue-count" class="text-xs text-zinc-400"></span>
       </div>
       <div id="track-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
@@ -169,63 +169,70 @@
     supabaseClient.auth.getSession().then(({ data: { session } }) => updateAuthUI(session?.user ?? null));
     supabaseClient.auth.onAuthStateChange((_event, session) => updateAuthUI(session?.user ?? null));
 
-    let playlist = [
-      { videoId: 'jfKfPfyJRdk', title: 'lofi hip hop radio - beats to relax/study to', channel: 'Lofi Girl', thumb: 'https://i.ytimg.com/vi/jfKfPfyJRdk/mqdefault.jpg' },
-      { videoId: '5qap5aO4i9A', title: 'Deep Ambient Night Chill Mix', channel: 'MAV Selection', thumb: 'https://i.ytimg.com/vi/5qap5aO4i9A/mqdefault.jpg' },
-      { videoId: 'DWcJFNfaw9c', title: 'Midnight Relaxing Piano & Rain', channel: 'MAV Ambient', thumb: 'https://i.ytimg.com/vi/DWcJFNfaw9c/mqdefault.jpg' }
-    ];
-
+    let playlist = [];
     let currentIndex = 0;
     let player;
     let isRadio247 = true;
+    let consecutiveErrors = 0;
 
     function onYouTubeIframeAPIReady() {
       player = new YT.Player('yt-player', {
         height: '100%',
         width: '100%',
-        videoId: playlist[0].videoId,
         playerVars: {
           autoplay: 0,
           controls: 1,
           rel: 0,
-          playsinline: 1
+          playsinline: 1,
+          origin: window.location.origin
         },
         events: {
+          onReady: () => {
+            // بارگذاری خودکار لیست موزیک واقعی به محض آماده شدن پلیر
+            fetchFromYouTube('Persian Deep House Lounge Mix', false);
+          },
           onStateChange: onPlayerStateChange,
           onError: () => {
-            if (isRadio247) nextTrack();
+            consecutiveErrors++;
+            if (isRadio247 && consecutiveErrors < 4 && playlist.length > 1) {
+              nextTrack(false);
+            }
           }
         }
       });
-      renderList();
     }
 
     function onPlayerStateChange(event) {
       const btn = document.getElementById('play-pause-btn');
       if (event.data === YT.PlayerState.PLAYING) {
+        consecutiveErrors = 0;
         btn.textContent = '❚❚';
       } else if (event.data === YT.PlayerState.PAUSED) {
         btn.textContent = '▶';
       } else if (event.data === YT.PlayerState.ENDED) {
-        if (isRadio247) nextTrack();
+        if (isRadio247 && playlist.length > 0) {
+          nextTrack(true);
+        }
       }
     }
 
-    async function searchYouTube(e) {
-      if (e) e.preventDefault();
-      const query = document.getElementById('yt-search-input').value.trim();
-      if (!query) return;
-
+    async function fetchFromYouTube(query, autoPlayNow) {
       const btn = document.getElementById('search-btn');
       btn.textContent = 'در حال جستجو...';
 
       try {
-        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=16&q=${encodeURIComponent(query)}&key=${YOUTUBE_API_KEY}`;
+        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=16&q=${encodeURIComponent(query)}&key=${YOUTUBE_API_KEY}`;
         const res = await fetch(url);
         const data = await res.json();
 
         if (data.error) {
-          alert('خطای یوتیوب: ' + data.error.message);
+          document.getElementById('now-playing-title').textContent = 'خطای API یوتیوب: ' + data.error.message;
+          btn.textContent = 'جستجو';
+          return;
+        }
+
+        if (!data.items || data.items.length === 0) {
+          alert('نتیجه‌ای پیدا نشد.');
           btn.textContent = 'جستجو';
           return;
         }
@@ -237,19 +244,26 @@
           thumb: item.snippet.thumbnails.medium.url
         }));
 
-        document.getElementById('list-heading').textContent = `نتایج جستجو برای: "${query}"`;
+        document.getElementById('list-heading').textContent = `نتایج جستجو: "${query}"`;
+        consecutiveErrors = 0;
         renderList();
-        playIndex(0);
+        selectTrack(0, autoPlayNow);
       } catch (err) {
-        alert('خطا در ارتباط با یوتیوب');
+        document.getElementById('now-playing-title').textContent = 'خطا در اتصال به یوتیوب';
       } finally {
         btn.textContent = 'جستجو';
       }
     }
 
+    function searchYouTube(e) {
+      if (e) e.preventDefault();
+      const query = document.getElementById('yt-search-input').value.trim();
+      if (query) fetchFromYouTube(query, true);
+    }
+
     function quickSearch(term) {
       document.getElementById('yt-search-input').value = term;
-      searchYouTube();
+      fetchFromYouTube(term, true);
     }
 
     function renderList() {
@@ -259,7 +273,7 @@
 
       playlist.forEach((item, index) => {
         const div = document.createElement('div');
-        div.onclick = () => playIndex(index);
+        div.onclick = () => selectTrack(index, true);
         div.className = `glass rounded-2xl p-3 flex items-center justify-between gap-3 hover:border-violet-500/50 transition cursor-pointer ${index === currentIndex ? 'active-track' : ''}`;
         div.innerHTML = `
           <div class="flex items-center gap-3 truncate">
@@ -277,12 +291,17 @@
       });
     }
 
-    function playIndex(index) {
+    function selectTrack(index, autoPlay) {
       currentIndex = index;
       const track = playlist[index];
       if (!track || !player) return;
 
-      player.loadVideoById(track.videoId);
+      if (autoPlay) {
+        player.loadVideoById(track.videoId);
+      } else {
+        player.cueVideoById(track.videoId);
+      }
+
       document.getElementById('now-playing-title').innerHTML = track.title;
       document.getElementById('now-playing-channel').textContent = track.channel;
       document.getElementById('footer-title').innerHTML = track.title;
@@ -299,14 +318,14 @@
       }
     }
 
-    function nextTrack() {
+    function nextTrack(autoPlay = true) {
       if (playlist.length === 0) return;
-      playIndex((currentIndex + 1) % playlist.length);
+      selectTrack((currentIndex + 1) % playlist.length, autoPlay);
     }
 
     function prevTrack() {
       if (playlist.length === 0) return;
-      playIndex((currentIndex - 1 + playlist.length) % playlist.length);
+      selectTrack((currentIndex - 1 + playlist.length) % playlist.length, true);
     }
 
     function changeVolume() {
