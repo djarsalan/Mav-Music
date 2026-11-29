@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MAV Music | آرشیو جامع ژانرهای ایرانی و خارجی • استریم ۲۴/۷</title>
+  <title>MAV Music | رادیو بی‌پایان یوتیوب • استریم ۲۴/۷ کلاب‌هاوس</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700;900&display=swap" rel="stylesheet">
@@ -51,14 +51,14 @@
         </div>
         <div>
           <h1 class="font-bold text-base sm:text-lg tracking-tight text-white">MAV Music</h1>
-          <p class="text-[11px] sm:text-xs text-zinc-400">Infinite YouTube • 24/7 Clubdeck</p>
+          <p class="text-[11px] sm:text-xs text-zinc-400">Endless Radio Bank • 24/7 Clubdeck</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3">
         <button id="radio-mode-btn" onclick="toggleRadioMode()" class="flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 transition cursor-pointer">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-          <span>پخش نامحدود: روشن</span>
+          <span>بانک بی‌پایان: روشن</span>
         </button>
 
         <button id="login-btn" onclick="signInWithGoogle()" class="flex items-center gap-2 bg-white text-zinc-900 hover:bg-zinc-200 transition px-3.5 py-2 rounded-xl text-xs font-bold shadow-md cursor-pointer">
@@ -80,9 +80,8 @@
     <!-- Full Categorized Genre Hub -->
     <section class="glass rounded-3xl p-4 sm:p-5 space-y-3.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-xs sm:text-sm font-bold text-white">دسته‌بندی کامل ژانرهای موسیقی (پخش نامحدود)</h2>
+        <h2 class="text-xs sm:text-sm font-bold text-white">دسته‌بندی ژانرهای موسیقی (متصل به بانک بی‌پایان بدون تکرار)</h2>
         
-        <!-- Region Filter Tabs -->
         <div class="flex items-center gap-1.5 bg-black/30 p-1 rounded-xl border border-white/5">
           <button onclick="filterGenreGroup('all', this)" class="group-tab tab-active text-[11px] font-bold px-2.5 py-1 rounded-lg border border-transparent transition cursor-pointer">همه ژانرها</button>
           <button onclick="filterGenreGroup('ir', this)" class="group-tab text-zinc-400 hover:text-white text-[11px] font-bold px-2.5 py-1 rounded-lg border border-transparent transition cursor-pointer">ایرانی</button>
@@ -90,29 +89,28 @@
         </div>
       </div>
 
-      <!-- Genre Buttons Grid -->
       <div id="category-bar" class="flex flex-wrap gap-2">
-        <!-- Persian Genres First -->
-        <button data-group="ir" onclick="selectCategory(this, 'Persian Deep House Remix Mix')" class="cat-btn cat-active glass text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">ریمیکس و دیپ هاوس ایرانی</button>
-        <button data-group="ir" onclick="selectCategory(this, 'New Persian Pop Songs Hit Mix')" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">پاپ جدید ایرانی</button>
-        <button data-group="ir" onclick="selectCategory(this, 'Old Persian Music Ghadimi Classic Songs')" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">قدیمی و اصیل</button>
-        <button data-group="ir" onclick="selectCategory(this, 'Persian Nostalgia Khaterat Ebi Dariush Hayedeh')" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">نوستالژی و خاطره‌انگیز</button>
-        <button data-group="ir" onclick="selectCategory(this, 'Persian Sad Emotional Songs Ghamgin')" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">غمگین و احساسی</button>
-        <button data-group="ir" onclick="selectCategory(this, 'Persian Romantic Love Songs Asheghane')" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">عاشقانه و آرام</button>
-        <button data-group="ir" onclick="selectCategory(this, 'Persian Traditional Music Sonati Shajarian Homayoun')" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">سنتی و آواز اصیل</button>
-        <button data-group="ir" onclick="selectCategory(this, 'Persian Rap Hip Hop Mix')" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">رپ و هیپ‌هاپ فارسی</button>
-        <button data-group="ir" onclick="selectCategory(this, 'Persian Happy Party Bandari 6/8 Dance Mix')" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">شاد و مجلسی (۶/۸ و بندری)</button>
-        <button data-group="ir" onclick="selectCategory(this, 'Persian Folklore Kurdish Lori Gilaki Azeri Music')" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">محلی و فولکلور (کردی، لری، شمالی)</button>
-        <button data-group="ir" onclick="selectCategory(this, 'Persian Rock Alternative Indie Music')" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">راک و تلفیقی ایرانی</button>
+        <!-- Persian Genres -->
+        <button data-group="ir" data-genre="ir_remix" onclick="selectGenre(this)" class="cat-btn cat-active glass text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">ریمیکس و دیپ هاوس ایرانی</button>
+        <button data-group="ir" data-genre="ir_pop" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">پاپ جدید ایرانی</button>
+        <button data-group="ir" data-genre="ir_old" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">قدیمی و اصیل</button>
+        <button data-group="ir" data-genre="ir_nostalgia" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">نوستالژی و خاطره‌انگیز</button>
+        <button data-group="ir" data-genre="ir_sad" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">غمگین و احساسی</button>
+        <button data-group="ir" data-genre="ir_romantic" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">عاشقانه و آرام</button>
+        <button data-group="ir" data-genre="ir_sonati" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">سنتی و آواز اصیل</button>
+        <button data-group="ir" data-genre="ir_rap" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">رپ و هیپ‌هاپ فارسی</button>
+        <button data-group="ir" data-genre="ir_happy" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">شاد و مجلسی (۶/۸ و بندری)</button>
+        <button data-group="ir" data-genre="ir_folk" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">محلی و فولکلور (کردی، لری، شمالی)</button>
+        <button data-group="ir" data-genre="ir_rock" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">راک و تلفیقی ایرانی</button>
 
         <!-- International Genres -->
-        <button data-group="intl" onclick="selectCategory(this, 'Relaxing Ambient Night Meditation Sleep Music')" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">آرامش‌بخش و مدیتیشن (خارجی)</button>
-        <button data-group="intl" onclick="selectCategory(this, 'Deep House Vocal Chill Club Mix')" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">دیپ هاوس و کلاب (خارجی)</button>
-        <button data-group="intl" onclick="selectCategory(this, 'Lofi Hip Hop Chill Beats Study Relax')" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">Lofi & Chill</button>
-        <button data-group="intl" onclick="selectCategory(this, 'Global Pop Hits Top International Songs')" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">پاپ و هیت‌های جهانی</button>
-        <button data-group="intl" onclick="selectCategory(this, 'Instrumental Piano Rain Violin Relaxing Music')" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">بی‌کلام، پیانو و باران</button>
-        <button data-group="intl" onclick="selectCategory(this, 'Classic Rock Jazz Blues Legends Mix')" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">کلاسیک راک و جاز</button>
-        <button data-group="intl" onclick="selectCategory(this, 'Arabic Turkish Instrumental Chill Lounge Mix')" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">عربی و ترکی (لانژ و بی‌کلام)</button>
+        <button data-group="intl" data-genre="intl_ambient" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">آرامش‌بخش و مدیتیشن (خارجی)</button>
+        <button data-group="intl" data-genre="intl_house" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">دیپ هاوس و کلاب (خارجی)</button>
+        <button data-group="intl" data-genre="intl_lofi" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">Lofi & Chill</button>
+        <button data-group="intl" data-genre="intl_pop" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">پاپ و هیت‌های جهانی</button>
+        <button data-group="intl" data-genre="intl_inst" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">بی‌کلام، پیانو و باران</button>
+        <button data-group="intl" data-genre="intl_jazz" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">کلاسیک راک و جاز</button>
+        <button data-group="intl" data-genre="intl_oriental" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">عربی و ترکی (لانژ و بی‌کلام)</button>
       </div>
     </section>
 
@@ -140,15 +138,18 @@
         </iframe>
       </div>
       <div class="space-y-2 text-center sm:text-right flex-1 w-full">
-        <div class="flex items-center justify-center sm:justify-start gap-2">
+        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
           <span class="text-[11px] font-bold text-violet-300 bg-violet-500/15 px-2.5 py-1 rounded-full">در حال پخش روی استریم M.A.V</span>
-          <span id="queue-badge" class="text-[11px] text-zinc-400">صف نامحدود فعال است</span>
+          <span id="queue-badge" class="text-[11px] text-emerald-300 bg-emerald-500/10 px-2.5 py-1 rounded-full">تزریق خودکار آهنگ‌های جدید فعال است</span>
         </div>
-        <h3 id="now-playing-title" class="text-base sm:text-lg font-bold text-white leading-snug">در حال آماده‌سازی پلی‌لیست...</h3>
-        <p id="now-playing-channel" class="text-xs text-zinc-400">آماده پخش ۲۴ ساعته در کلاب‌هاوس</p>
-        <div class="pt-1">
+        <h3 id="now-playing-title" class="text-base sm:text-lg font-bold text-white leading-snug">در حال اتصال به بانک موسیقی...</h3>
+        <p id="now-playing-channel" class="text-xs text-zinc-400">آماده پخش ۲۴ ساعته بدون تکرار</p>
+        <div class="pt-1 flex items-center justify-center sm:justify-start gap-2">
           <button onclick="nextTrack()" class="text-xs bg-white/10 hover:bg-white/20 text-white px-3.5 py-1.5 rounded-xl transition cursor-pointer">
-            رفتن به آهنگ بعدی ⏭
+            آهنگ بعدی ⏭
+          </button>
+          <button onclick="loadMoreEndlessTracks(true)" class="text-xs bg-violet-600/25 hover:bg-violet-600/40 text-violet-200 px-3.5 py-1.5 rounded-xl transition cursor-pointer">
+            + دریافت ۲۵ آهنگ جدید به صف
           </button>
         </div>
       </div>
@@ -170,7 +171,7 @@
     <div class="max-w-5xl mx-auto flex items-center justify-between gap-4">
       <div class="truncate w-1/3">
         <p id="footer-title" class="text-xs sm:text-sm font-bold text-white truncate">MAV Music Player</p>
-        <p class="text-[11px] text-zinc-400 truncate">Infinite Stream Engine</p>
+        <p class="text-[11px] text-zinc-400 truncate">Endless Bank Engine</p>
       </div>
 
       <div class="flex items-center justify-center gap-5 w-1/3">
@@ -194,6 +195,136 @@
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const YOUTUBE_API_KEY = 'AIzaSyCiFnzs_DtVaHLWxHNKY2SlmL3AMG9-5IQ';
+
+    // بانک کلیدواژه‌های متنوع برای هر ژانر (جهت تغذیه بی‌نهایت بدون بازگشت به اول لیست)
+    const GENRE_QUERIES = {
+      ir_remix: [
+        'Persian Deep House Remix Mix',
+        'رادیو جوان ریمیکس دیپ هاوس ایرانی',
+        'Persian Club Remix DJ Mix',
+        'ریمیکس جدید ایرانی بیکلام و باکلام',
+        'Persian Chill House Remix'
+      ],
+      ir_pop: [
+        'گلچین آهنگ های جدید ایرانی',
+        'New Persian Pop Songs Hit Mix',
+        'بهترین آهنگ های پاپ ایرانی جدید',
+        'آهنگ های پرطرفدار ایرانی جدید',
+        'Persian Top Hits Playlist'
+      ],
+      ir_old: [
+        'گلچین آهنگ های قدیمی ایرانی اصیل',
+        'Old Persian Classic Songs Hayedeh Mahasti',
+        'ترانه های ماندگار قدیمی ایرانی',
+        'آهنگ های قدیمی کوچه بازاری و اصیل',
+        'Golden Era Persian Music'
+      ],
+      ir_nostalgia: [
+        'گلچین آهنگ های نوستالژی و خاطره انگیز ایرانی',
+        'Persian Nostalgia Ebi Dariush Googoosh Siavash',
+        'آهنگ های خاطره انگیز دهه شصت و هفتاد',
+        'نوستالژی ایرانی معین ابی داریوش شادمهر',
+        'پلی لیست خاطره بازی آهنگ های قدیمی'
+      ],
+      ir_sad: [
+        'گلچین آهنگ های غمگین و احساسی ایرانی',
+        'Persian Sad Emotional Songs Mix',
+        'آهنگ های غمگین شبانه ایرانی',
+        'غمگین ترین آهنگ های پاپ ایرانی',
+        'Persian Melancholic Love Songs'
+      ],
+      ir_romantic: [
+        'گلچین آهنگ های عاشقانه و آرام ایرانی',
+        'Persian Romantic Love Songs Playlist',
+        'آهنگ های عاشقانه دونفره ایرانی',
+        'موزیک عاشقانه ملایم ایرانی',
+        'Best Persian Love Ballads'
+      ],
+      ir_sonati: [
+        'گلچین موسیقی سنتی ایرانی شجریان همایون',
+        'Persian Traditional Music Sonati Instrumental',
+        'آواز اصیل ایرانی تار و سه تار',
+        'تصنیف های ماندگار موسیقی سنتی ایران',
+        'Homayoun Shajarian Alireza Ghorbani Mix'
+      ],
+      ir_rap: [
+        'گلچین رپ فارسی جدید و قدیمی',
+        'Persian Rap Hip Hop Best Tracks',
+        'بهترین آهنگ های رپ و هیپ هاپ ایرانی',
+        'Persian Underground Rap Playlist',
+        'رپ فارسی احساسی و اجتماعی'
+      ],
+      ir_happy: [
+        'گلچین آهنگ های شاد و مجلسی ایرانی',
+        'Persian Happy Dance 6/8 Bandari Mix',
+        'آهنگ های شاد عروسی و مهمانی ایرانی',
+        'ریمیکس شاد بندری و شش و هشت',
+        'Persian Party Dance Hits'
+      ],
+      ir_folk: [
+        'گلچین آهنگ های محلی کردی لری شمالی آذری',
+        'Persian Folklore Kurdish Lori Gilaki Music',
+        'آهنگ های شاد محلی ایران',
+        'موزیک اصیل کردی و لری و مازندرانی',
+        'Iranian Folk Traditional Dance Music'
+      ],
+      ir_rock: [
+        'گلچین راک و تلفیقی ایرانی',
+        'Persian Rock Alternative Indie Music',
+        'بهترین گروه های راک ایرانی',
+        'موزیک تلفیقی و آلترناتیو فارسی',
+        'Iranian Rock Bands Playlist'
+      ],
+      intl_ambient: [
+        'Relaxing Ambient Night Meditation Music',
+        'Deep Space Ambient Sleep Chill Music',
+        'Peaceful Night Lounge Ambient Mix',
+        'Healing Frequencies Ambient Soundscape',
+        'Calm Night Atmosphere Music'
+      ],
+      intl_house: [
+        'Deep House Vocal Chill Club Mix',
+        'Melodic Deep House Sunset Mix',
+        'Organic House Lounge DJ Set',
+        'Tropical & Deep House Hits',
+        'Late Night Deep House Radio'
+      ],
+      intl_lofi: [
+        'Lofi Hip Hop Chill Beats Mix',
+        'Cozy Rain Lofi Chillhop Beats',
+        'Late Night Lofi Jazz Beats',
+        'Chill Study Relax Lofi Playlist',
+        'Dreamy Lofi Beats To Relax'
+      ],
+      intl_pop: [
+        'Global Pop Hits Top International Songs',
+        'Best English Pop Songs Playlist',
+        'Top Chart Pop Music Hits',
+        'International Radio Hits Mix',
+        'Modern Pop Vocal Hits'
+      ],
+      intl_inst: [
+        'Instrumental Piano Rain Violin Relaxing Music',
+        'Emotional Piano & Cello Instrumental',
+        'Acoustic Guitar & Piano Chill Mix',
+        'Cinematic Instrumental Relaxing Music',
+        'Soft Piano Night Melodies'
+      ],
+      intl_jazz: [
+        'Smooth Jazz & Blues Night Lounge',
+        'Classic Rock Legends Greatest Hits',
+        'Late Night Cafe Jazz Saxophone',
+        'Soft Rock & Blues Classics',
+        'Instrumental Jazz Bar Music'
+      ],
+      intl_oriental: [
+        'Arabic Turkish Instrumental Chill Lounge Mix',
+        'Oriental Deep House Oud Ney Mix',
+        'Turkish Melancholic Instrumental Music',
+        'Arabic Lounge Chillout Beats',
+        'Middle Eastern Ambient Chill'
+      ]
+    };
 
     // ورود با گوگل
     async function signInWithGoogle() {
@@ -228,8 +359,12 @@
     supabaseClient.auth.onAuthStateChange((_event, session) => updateAuthUI(session?.user ?? null));
 
     let playlist = [];
+    let seenVideoIds = new Set(); // جلوگیری از تکرار آهنگ‌ها
     let currentIndex = 0;
-    let currentQuery = 'Persian Deep House Remix Mix';
+    let activeGenreKey = 'ir_remix';
+    let queryRotationIndex = 0;
+    let customSearchMode = false;
+    let customSearchQuery = '';
     let nextPageToken = '';
     let isInfiniteMode = true;
     let isPlaying = true;
@@ -259,26 +394,39 @@
               isPlaying = false;
               document.getElementById('play-pause-btn').textContent = '▶';
             } else if (state === 0) {
-              if (isInfiniteMode) {
-                nextTrack();
-              }
+              // اتمام آهنگ -> حرکت خطی به آهنگ بعدی (بدون بازگشت به اول لیست)
+              nextTrack();
             }
           }
         } catch (e) {}
       }
     });
 
-    async function fetchTracks(query, append = false) {
+    function getCurrentQueryString() {
+      if (customSearchMode) return customSearchQuery;
+      const queries = GENRE_QUERIES[activeGenreKey] || GENRE_QUERIES.ir_remix;
+      return queries[queryRotationIndex % queries.length];
+    }
+
+    // دریافت موزیک از بانک بی‌پایان یوتیوب
+    async function loadMoreEndlessTracks(resetList = false, autoStartFirst = false) {
       if (isLoadingMore) return;
       isLoadingMore = true;
-      currentQuery = query;
 
       const btn = document.getElementById('search-btn');
-      if (!append) btn.textContent = 'در حال جستجو...';
+      if (resetList) {
+        btn.textContent = 'در حال بارگذاری...';
+        playlist = [];
+        seenVideoIds.clear();
+        currentIndex = 0;
+        nextPageToken = '';
+        queryRotationIndex = 0;
+      }
 
       try {
-        let url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=20&q=${encodeURIComponent(query)}&key=${YOUTUBE_API_KEY}`;
-        if (append && nextPageToken) {
+        const query = getCurrentQueryString();
+        let url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=25&q=${encodeURIComponent(query)}&key=${YOUTUBE_API_KEY}`;
+        if (nextPageToken) {
           url += `&pageToken=${nextPageToken}`;
         }
 
@@ -290,26 +438,34 @@
           return;
         }
 
-        nextPageToken = data.nextPageToken || '';
-
-        const newTracks = (data.items || []).map(item => ({
-          videoId: item.id.videoId,
-          title: item.snippet.title,
-          channel: item.snippet.channelTitle,
-          thumb: item.snippet.thumbnails.medium.url
-        }));
-
-        if (append) {
-          playlist = playlist.concat(newTracks);
+        // اگر صفحه بعدی در همین کلیدواژه تمام شد، کلیدواژه بعدی همان ژانر را بچرخان
+        if (data.nextPageToken) {
+          nextPageToken = data.nextPageToken;
         } else {
-          playlist = newTracks;
-          currentIndex = 0;
-          if (playlist.length > 0) {
-            playIndex(0);
+          nextPageToken = '';
+          queryRotationIndex++;
+        }
+
+        const freshTracks = [];
+        for (const item of (data.items || [])) {
+          const vid = item.id.videoId;
+          if (vid && !seenVideoIds.has(vid)) {
+            seenVideoIds.add(vid);
+            freshTracks.push({
+              videoId: vid,
+              title: item.snippet.title,
+              channel: item.snippet.channelTitle,
+              thumb: item.snippet.thumbnails.medium.url
+            });
           }
         }
 
+        playlist = playlist.concat(freshTracks);
         renderList();
+
+        if (autoStartFirst && playlist.length > 0) {
+          playIndex(0);
+        }
       } catch (err) {
         console.error(err);
       } finally {
@@ -335,30 +491,34 @@
       });
     }
 
-    function selectCategory(btnElement, query) {
+    function selectGenre(btnElement) {
       document.querySelectorAll('.cat-btn').forEach(b => {
         b.classList.remove('cat-active');
         b.classList.add('text-zinc-300');
       });
       btnElement.classList.add('cat-active');
       btnElement.classList.remove('text-zinc-300');
-      document.getElementById('list-heading').textContent = `پلی‌لیست: ${btnElement.textContent}`;
-      nextPageToken = '';
-      fetchTracks(query, false);
+
+      customSearchMode = false;
+      activeGenreKey = btnElement.getAttribute('data-genre');
+      document.getElementById('list-heading').textContent = `پلی‌لیست بی‌پایان: ${btnElement.textContent}`;
+      loadMoreEndlessTracks(true, true);
     }
 
     function searchYouTube(e) {
       if (e) e.preventDefault();
       const query = document.getElementById('yt-search-input').value.trim();
       if (!query) return;
-      document.getElementById('list-heading').textContent = `نتایج جستجو: "${query}"`;
-      nextPageToken = '';
-      fetchTracks(query, false);
+
+      customSearchMode = true;
+      customSearchQuery = query;
+      document.getElementById('list-heading').textContent = `جستجوی بی‌پایان: "${query}"`;
+      loadMoreEndlessTracks(true, true);
     }
 
     function renderList() {
       const container = document.getElementById('track-list');
-      document.getElementById('queue-count').textContent = `${playlist.length} ترک آماده (صف نامحدود)`;
+      document.getElementById('queue-count').textContent = `${playlist.length} ترک بارگذاری شده (ادامه نامحدود)`;
       container.innerHTML = '';
 
       playlist.forEach((item, index) => {
@@ -367,6 +527,7 @@
         div.className = `glass rounded-2xl p-3 flex items-center justify-between gap-3 hover:border-violet-500/50 transition cursor-pointer ${index === currentIndex ? 'active-track' : ''}`;
         div.innerHTML = `
           <div class="flex items-center gap-3 truncate">
+            <span class="text-[11px] font-bold text-zinc-500 w-5 text-center shrink-0">${index + 1}</span>
             <img src="${item.thumb}" class="w-16 h-12 rounded-xl object-cover shrink-0" />
             <div class="truncate">
               <h4 class="text-xs sm:text-sm font-bold text-white truncate">${item.title}</h4>
@@ -400,8 +561,9 @@
       document.getElementById('play-pause-btn').textContent = '❚❚';
       renderList();
 
-      if (isInfiniteMode && currentIndex >= playlist.length - 3 && nextPageToken) {
-        fetchTracks(currentQuery, true);
+      // هر زمان کمتر از ۶ آهنگ تا پایان صف باقی مانده باشد، خودکار ۲۵ آهنگ جدید تزریق کن
+      if (isInfiniteMode && (playlist.length - currentIndex) <= 6) {
+        loadMoreEndlessTracks(false, false);
       }
     }
 
@@ -417,16 +579,27 @@
       }
     }
 
-    function nextTrack() {
+    async function nextTrack() {
       if (playlist.length === 0) return;
-      const nextIdx = (currentIndex + 1) % playlist.length;
+      const nextIdx = currentIndex + 1;
+
+      // اگر به انتهای صف فعلی رسیدیم، به جای برگشتن به اول لیست، صبر کن آهنگ‌های جدید از بانک لود شوند
+      if (nextIdx >= playlist.length) {
+        if (isInfiniteMode) {
+          await loadMoreEndlessTracks(false, false);
+          if (nextIdx < playlist.length) {
+            playIndex(nextIdx);
+          }
+        }
+        return;
+      }
+
       playIndex(nextIdx);
     }
 
     function prevTrack() {
-      if (playlist.length === 0) return;
-      const prevIdx = (currentIndex - 1 + playlist.length) % playlist.length;
-      playIndex(prevIdx);
+      if (playlist.length === 0 || currentIndex <= 0) return;
+      playIndex(currentIndex - 1);
     }
 
     function changeVolume() {
@@ -439,15 +612,15 @@
       const btn = document.getElementById('radio-mode-btn');
       if (isInfiniteMode) {
         btn.className = 'flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 transition cursor-pointer';
-        btn.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span><span>پخش نامحدود: روشن</span>';
+        btn.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span><span>بانک بی‌پایان: روشن</span>';
       } else {
         btn.className = 'flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border border-zinc-600 bg-zinc-800 text-zinc-400 transition cursor-pointer';
-        btn.innerHTML = '<span>پخش نامحدود: خاموش</span>';
+        btn.innerHTML = '<span>بانک بی‌پایان: خاموش</span>';
       }
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      fetchTracks('Persian Deep House Remix Mix', false);
+      loadMoreEndlessTracks(true, true);
     });
   </script>
 </body>
