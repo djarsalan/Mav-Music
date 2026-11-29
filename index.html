@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MAV Music | یوتیوب و رادیو ۲۴ ساعته کلاب‌هاوس</title>
+  <title>MAV Music | استریم نامحدود یوتیوب و رادیو کلاب‌هاوس</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700;900&display=swap" rel="stylesheet">
@@ -15,38 +15,47 @@
       min-height: 100vh;
     }
     .glass {
-      background: rgba(24, 24, 27, 0.68);
+      background: rgba(24, 24, 27, 0.72);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
     .active-track {
-      border-color: rgba(139, 92, 246, 0.75);
-      background: rgba(139, 92, 246, 0.16);
+      border-color: rgba(139, 92, 246, 0.85);
+      background: rgba(139, 92, 246, 0.18);
+    }
+    .cat-active {
+      background: #7c3aed;
+      color: #ffffff;
+      border-color: #8b5cf6;
     }
     input[type="range"] {
       accent-color: #8b5cf6;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
     }
   </style>
 </head>
 <body class="pb-36 selection:bg-violet-500 selection:text-white">
 
+  <!-- Header -->
   <header class="sticky top-0 z-40 glass border-b border-white/10">
-    <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-violet-600 to-fuchsia-500 flex items-center justify-center font-black text-white shadow-lg shadow-violet-600/30 shrink-0">
           MAV
         </div>
         <div>
           <h1 class="font-bold text-base sm:text-lg tracking-tight text-white">MAV Music</h1>
-          <p class="text-[11px] sm:text-xs text-zinc-400">YouTube Engine • 24/7 Clubdeck Stream</p>
+          <p class="text-[11px] sm:text-xs text-zinc-400">Infinite YouTube • 24/7 Clubdeck</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3">
-        <button id="radio-mode-btn" onclick="toggleRadioMode()" class="flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 transition cursor-pointer">
+        <button id="radio-mode-btn" onclick="toggleRadioMode()" class="flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 transition cursor-pointer">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-          <span>24/7: ON</span>
+          <span>پخش نامحدود: روشن</span>
         </button>
 
         <button id="login-btn" onclick="signInWithGoogle()" class="flex items-center gap-2 bg-white text-zinc-900 hover:bg-zinc-200 transition px-3.5 py-2 rounded-xl text-xs font-bold shadow-md cursor-pointer">
@@ -63,43 +72,66 @@
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-4 pt-6 space-y-6">
+  <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
 
-    <section class="glass rounded-3xl p-5 sm:p-7 space-y-4">
-      <div>
-        <h2 class="text-xl sm:text-2xl font-black text-white">جستجوی نامحدود در کل موزیک‌های یوتیوب</h2>
-        <p class="text-xs sm:text-sm text-zinc-400 mt-1">نام هر آهنگ، خواننده یا ریمیکس را جستجو کنید تا بلافاصله در صف پخش ۲۴ ساعته قرار گیرد.</p>
+    <!-- Categorized Playlists Bar (Top of Page) -->
+    <section class="space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-bold text-zinc-400">پلی‌لیست‌های دسته‌بندی شده (پخش نامحدود):</h2>
+        <span class="text-[11px] text-violet-400">انتخاب دسته‌بندی</span>
       </div>
+      <div id="category-bar" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button onclick="selectCategory(this, 'Persian Deep House Remix Mix')" class="cat-btn cat-active glass text-xs font-bold px-4 py-2.5 rounded-2xl shrink-0 transition cursor-pointer">ریمیکس و دیپ هاوس</button>
+        <button onclick="selectCategory(this, 'Relaxing Ambient Night Meditation Music')" class="cat-btn glass text-zinc-300 text-xs font-bold px-4 py-2.5 rounded-2xl shrink-0 transition cursor-pointer">آرامش‌بخش و شبانه</button>
+        <button onclick="selectCategory(this, 'Persian Love Songs Romantic Music')" class="cat-btn glass text-zinc-300 text-xs font-bold px-4 py-2.5 rounded-2xl shrink-0 transition cursor-pointer">موزیک‌های عاشقانه</button>
+        <button onclick="selectCategory(this, 'Ebi Shadmehr Siavash Nostalgia Hits')" class="cat-btn glass text-zinc-300 text-xs font-bold px-4 py-2.5 rounded-2xl shrink-0 transition cursor-pointer">نوستالژی و ماندگار</button>
+        <button onclick="selectCategory(this, 'Instrumental Piano Rain Chill Mix')" class="cat-btn glass text-zinc-300 text-xs font-bold px-4 py-2.5 rounded-2xl shrink-0 transition cursor-pointer">بی‌کلام و پیانو</button>
+        <button onclick="selectCategory(this, 'Persian Happy Party Dance Remix')" class="cat-btn glass text-zinc-300 text-xs font-bold px-4 py-2.5 rounded-2xl shrink-0 transition cursor-pointer">شاد و مهمانی</button>
+      </div>
+    </section>
 
+    <!-- Search Box -->
+    <section class="glass rounded-3xl p-4 sm:p-6 space-y-3">
       <form onsubmit="searchYouTube(event)" class="flex gap-2">
-        <input id="yt-search-input" type="text" placeholder="مثلاً: Shadmehr Aghili, Ebi, Persian Deep House Mix..." class="w-full glass rounded-2xl px-4 py-3 text-sm text-white placeholder-zinc-400 focus:outline-none focus:border-violet-500" required />
+        <input id="yt-search-input" type="text" placeholder="جستجوی نام هر آهنگ، خواننده یا سبک در کل یوتیوب..." class="w-full glass rounded-2xl px-4 py-3 text-sm text-white placeholder-zinc-400 focus:outline-none focus:border-violet-500" required />
         <button type="submit" id="search-btn" class="bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm px-6 py-3 rounded-2xl shadow-lg shadow-violet-600/30 transition shrink-0 cursor-pointer">
           جستجو
         </button>
       </form>
-
-      <div class="flex gap-2 overflow-x-auto pb-1">
-        <button onclick="quickSearch('Persian Deep House Remix')" class="glass hover:border-violet-500/50 text-zinc-300 text-xs px-3.5 py-1.5 rounded-xl shrink-0 cursor-pointer">ریمیکس فارسی</button>
-        <button onclick="quickSearch('Relaxing Ambient Night Music')" class="glass hover:border-violet-500/50 text-zinc-300 text-xs px-3.5 py-1.5 rounded-xl shrink-0 cursor-pointer">آرامش‌بخش شبانه</button>
-        <button onclick="quickSearch('Ebi Shadmehr Persian Hits')" class="glass hover:border-violet-500/50 text-zinc-300 text-xs px-3.5 py-1.5 rounded-xl shrink-0 cursor-pointer">نوستالژی ایرانی</button>
-        <button onclick="quickSearch('Lofi Chill Beats Mix')" class="glass hover:border-violet-500/50 text-zinc-300 text-xs px-3.5 py-1.5 rounded-xl shrink-0 cursor-pointer">Lofi & Chill</button>
-      </div>
     </section>
 
+    <!-- Active Video Player Section -->
     <section class="glass rounded-3xl p-4 flex flex-col sm:flex-row items-center gap-4">
-      <div class="w-full sm:w-64 aspect-video rounded-2xl overflow-hidden bg-black border border-white/10 shrink-0">
-        <div id="yt-player"></div>
+      <div class="w-full sm:w-72 aspect-video rounded-2xl overflow-hidden bg-black border border-white/10 shrink-0 relative">
+        <iframe
+          id="yt-iframe"
+          class="w-full h-full"
+          src=""
+          title="MAV Music Player"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen>
+        </iframe>
       </div>
-      <div class="space-y-2 text-center sm:text-right flex-1">
-        <span class="text-[11px] font-bold text-violet-300 bg-violet-500/15 px-2.5 py-1 rounded-full">در حال پخش روی استریم M.A.V</span>
-        <h3 id="now-playing-title" class="text-base sm:text-lg font-bold text-white leading-snug">در حال بارگذاری لیست موزیک...</h3>
-        <p id="now-playing-channel" class="text-xs text-zinc-400">آماده اتصال به ورودی صدای Clubdeck</p>
+      <div class="space-y-2 text-center sm:text-right flex-1 w-full">
+        <div class="flex items-center justify-center sm:justify-start gap-2">
+          <span class="text-[11px] font-bold text-violet-300 bg-violet-500/15 px-2.5 py-1 rounded-full">در حال پخش روی استریم M.A.V</span>
+          <span id="queue-badge" class="text-[11px] text-zinc-400">صف نامحدود فعال است</span>
+        </div>
+        <h3 id="now-playing-title" class="text-base sm:text-lg font-bold text-white leading-snug">در حال آماده‌سازی پلی‌لیست...</h3>
+        <p id="now-playing-channel" class="text-xs text-zinc-400">آماده پخش ۲۴ ساعته در کلاب‌هاوس</p>
+        <div class="pt-1">
+          <button onclick="nextTrack()" class="text-xs bg-white/10 hover:bg-white/20 text-white px-3.5 py-1.5 rounded-xl transition cursor-pointer">
+            رفتن به آهنگ بعدی ⏭
+          </button>
+        </div>
       </div>
     </section>
 
+    <!-- Track Queue List -->
     <section class="space-y-3">
       <div class="flex items-center justify-between">
-        <h3 id="list-heading" class="text-sm font-bold text-zinc-300">پلی‌لیست فعال یوتیوب (کلیک برای پخش)</h3>
+        <h3 id="list-heading" class="text-sm font-bold text-zinc-300">لیست پخش فعلی</h3>
         <span id="queue-count" class="text-xs text-zinc-400"></span>
       </div>
       <div id="track-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
@@ -107,17 +139,18 @@
 
   </main>
 
+  <!-- Sticky Bottom Controls -->
   <footer class="fixed bottom-0 inset-x-0 z-50 glass border-t border-white/10 px-4 py-3">
     <div class="max-w-5xl mx-auto flex items-center justify-between gap-4">
       <div class="truncate w-1/3">
         <p id="footer-title" class="text-xs sm:text-sm font-bold text-white truncate">MAV Music Player</p>
-        <p class="text-[11px] text-zinc-400 truncate">YouTube 24/7 Engine</p>
+        <p class="text-[11px] text-zinc-400 truncate">Infinite Stream Engine</p>
       </div>
 
       <div class="flex items-center justify-center gap-5 w-1/3">
         <button onclick="prevTrack()" class="text-zinc-300 hover:text-white text-lg cursor-pointer">⏮</button>
         <button id="play-pause-btn" onclick="togglePlay()" class="w-11 h-11 rounded-full bg-white text-zinc-950 flex items-center justify-center font-bold shadow-md hover:scale-105 transition cursor-pointer">
-          ▶
+          ❚❚
         </button>
         <button onclick="nextTrack()" class="text-zinc-300 hover:text-white text-lg cursor-pointer">⏭</button>
       </div>
@@ -129,8 +162,6 @@
     </div>
   </footer>
 
-  <script src="https://www.youtube.com/iframe_api"></script>
-
   <script>
     const SUPABASE_URL = 'https://rdjvzxjmhmunjdjvcpzu.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_8-lfo6s7hsgE-Qmy9ADs7g_Y2_5jpZO';
@@ -138,6 +169,7 @@
 
     const YOUTUBE_API_KEY = 'AIzaSyCiFnzs_DtVaHLWxHNKY2SlmL3AMG9-5IQ';
 
+    // ورود با گوگل
     async function signInWithGoogle() {
       const { error } = await supabaseClient.auth.signInWithOAuth({
         provider: 'google',
@@ -171,109 +203,127 @@
 
     let playlist = [];
     let currentIndex = 0;
-    let player;
-    let isRadio247 = true;
-    let consecutiveErrors = 0;
+    let currentQuery = 'Persian Deep House Remix Mix';
+    let nextPageToken = '';
+    let isInfiniteMode = true;
+    let isPlaying = true;
+    let isLoadingMore = false;
 
-    function onYouTubeIframeAPIReady() {
-      player = new YT.Player('yt-player', {
-        height: '100%',
-        width: '100%',
-        playerVars: {
-          autoplay: 0,
-          controls: 1,
-          rel: 0,
-          playsinline: 1,
-          origin: window.location.origin
-        },
-        events: {
-          onReady: () => {
-            // بارگذاری خودکار لیست موزیک واقعی به محض آماده شدن پلیر
-            fetchFromYouTube('Persian Deep House Lounge Mix', false);
-          },
-          onStateChange: onPlayerStateChange,
-          onError: () => {
-            consecutiveErrors++;
-            if (isRadio247 && consecutiveErrors < 4 && playlist.length > 1) {
-              nextTrack(false);
-            }
-          }
-        }
-      });
-    }
-
-    function onPlayerStateChange(event) {
-      const btn = document.getElementById('play-pause-btn');
-      if (event.data === YT.PlayerState.PLAYING) {
-        consecutiveErrors = 0;
-        btn.textContent = '❚❚';
-      } else if (event.data === YT.PlayerState.PAUSED) {
-        btn.textContent = '▶';
-      } else if (event.data === YT.PlayerState.ENDED) {
-        if (isRadio247 && playlist.length > 0) {
-          nextTrack(true);
-        }
+    // ارسال دستور مستقیم به IFrame یوتیوب (بدون نیاز به کتابخانه خارجی سنگین)
+    function sendYTCommand(func, args = []) {
+      const iframe = document.getElementById('yt-iframe');
+      if (iframe && iframe.contentWindow) {
+        iframe.contentWindow.postMessage(JSON.stringify({
+          event: 'command',
+          func: func,
+          args: args
+        }), '*');
       }
     }
 
-    async function fetchFromYouTube(query, autoPlayNow) {
+    // گوش دادن به وضعیت تمام شدن آهنگ در IFrame برای رفتن خودکار به آهنگ بعدی
+    window.addEventListener('message', (event) => {
+      if (typeof event.data === 'string' && event.data.includes('infoDelivery')) {
+        try {
+          const data = JSON.parse(event.data);
+          if (data.info && data.info.playerState !== undefined) {
+            const state = data.info.playerState;
+            if (state === 1) { // Playing
+              isPlaying = true;
+              document.getElementById('play-pause-btn').textContent = '❚❚';
+            } else if (state === 2) { // Paused
+              isPlaying = false;
+              document.getElementById('play-pause-btn').textContent = '▶';
+            } else if (state === 0) { // Ended -> پخش نامحدود بعدی
+              if (isInfiniteMode) {
+                nextTrack();
+              }
+            }
+          }
+        } catch (e) {}
+      }
+    });
+
+    // دریافت موزیک از یوتیوب (پشتیبانی از صف نامحدود با pageToken)
+    async function fetchTracks(query, append = false) {
+      if (isLoadingMore) return;
+      isLoadingMore = true;
+      currentQuery = query;
+
       const btn = document.getElementById('search-btn');
-      btn.textContent = 'در حال جستجو...';
+      if (!append) btn.textContent = 'در حال جستجو...';
 
       try {
-        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=16&q=${encodeURIComponent(query)}&key=${YOUTUBE_API_KEY}`;
+        let url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=20&q=${encodeURIComponent(query)}&key=${YOUTUBE_API_KEY}`;
+        if (append && nextPageToken) {
+          url += `&pageToken=${nextPageToken}`;
+        }
+
         const res = await fetch(url);
         const data = await res.json();
 
         if (data.error) {
-          document.getElementById('now-playing-title').textContent = 'خطای API یوتیوب: ' + data.error.message;
-          btn.textContent = 'جستجو';
+          document.getElementById('now-playing-title').textContent = 'خطای یوتیوب: ' + data.error.message;
           return;
         }
 
-        if (!data.items || data.items.length === 0) {
-          alert('نتیجه‌ای پیدا نشد.');
-          btn.textContent = 'جستجو';
-          return;
-        }
+        nextPageToken = data.nextPageToken || '';
 
-        playlist = data.items.map(item => ({
+        const newTracks = (data.items || []).map(item => ({
           videoId: item.id.videoId,
           title: item.snippet.title,
           channel: item.snippet.channelTitle,
           thumb: item.snippet.thumbnails.medium.url
         }));
 
-        document.getElementById('list-heading').textContent = `نتایج جستجو: "${query}"`;
-        consecutiveErrors = 0;
+        if (append) {
+          playlist = playlist.concat(newTracks);
+        } else {
+          playlist = newTracks;
+          currentIndex = 0;
+          if (playlist.length > 0) {
+            playIndex(0);
+          }
+        }
+
         renderList();
-        selectTrack(0, autoPlayNow);
       } catch (err) {
-        document.getElementById('now-playing-title').textContent = 'خطا در اتصال به یوتیوب';
+        console.error(err);
       } finally {
         btn.textContent = 'جستجو';
+        isLoadingMore = false;
       }
+    }
+
+    function selectCategory(btnElement, query) {
+      document.querySelectorAll('.cat-btn').forEach(b => {
+        b.classList.remove('cat-active');
+        b.classList.add('text-zinc-300');
+      });
+      btnElement.classList.add('cat-active');
+      btnElement.classList.remove('text-zinc-300');
+      document.getElementById('list-heading').textContent = `پلی‌لیست: ${btnElement.textContent}`;
+      nextPageToken = '';
+      fetchTracks(query, false);
     }
 
     function searchYouTube(e) {
       if (e) e.preventDefault();
       const query = document.getElementById('yt-search-input').value.trim();
-      if (query) fetchFromYouTube(query, true);
-    }
-
-    function quickSearch(term) {
-      document.getElementById('yt-search-input').value = term;
-      fetchFromYouTube(term, true);
+      if (!query) return;
+      document.getElementById('list-heading').textContent = `نتایج جستجو: "${query}"`;
+      nextPageToken = '';
+      fetchTracks(query, false);
     }
 
     function renderList() {
       const container = document.getElementById('track-list');
-      document.getElementById('queue-count').textContent = `${playlist.length} ترک در صف`;
+      document.getElementById('queue-count').textContent = `${playlist.length} ترک آماده (صف نامحدود)`;
       container.innerHTML = '';
 
       playlist.forEach((item, index) => {
         const div = document.createElement('div');
-        div.onclick = () => selectTrack(index, true);
+        div.onclick = () => playIndex(index);
         div.className = `glass rounded-2xl p-3 flex items-center justify-between gap-3 hover:border-violet-500/50 transition cursor-pointer ${index === currentIndex ? 'active-track' : ''}`;
         div.innerHTML = `
           <div class="flex items-center gap-3 truncate">
@@ -283,66 +333,86 @@
               <p class="text-[11px] text-zinc-400 mt-0.5 truncate">${item.channel}</p>
             </div>
           </div>
-          <span class="w-8 h-8 rounded-full bg-violet-600/20 text-violet-300 flex items-center justify-center text-xs shrink-0">
-            ${index === currentIndex ? '●' : '▶'}
+          <span class="w-8 h-8 rounded-full bg-violet-600/25 text-violet-300 flex items-center justify-center text-xs shrink-0">
+            ${index === currentIndex ? '🔊' : '▶'}
           </span>
         `;
         container.appendChild(div);
       });
     }
 
-    function selectTrack(index, autoPlay) {
+    function playIndex(index) {
+      if (playlist.length === 0) return;
       currentIndex = index;
       const track = playlist[index];
-      if (!track || !player) return;
+      const iframe = document.getElementById('yt-iframe');
 
-      if (autoPlay) {
-        player.loadVideoById(track.videoId);
-      } else {
-        player.cueVideoById(track.videoId);
-      }
+      // لود مستقیم و فوری ویدیو داخل IFrame استاندارد یوتیوب
+      iframe.src = `https://www.youtube.com/embed/${track.videoId}?autoplay=1&enablejsapi=1&rel=0&playsinline=1&origin=${encodeURIComponent(window.location.origin)}`;
+
+      // ثبت شنونده وضعیت برای تشخیص اتمام آهنگ
+      iframe.onload = () => {
+        iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*');
+      };
 
       document.getElementById('now-playing-title').innerHTML = track.title;
       document.getElementById('now-playing-channel').textContent = track.channel;
       document.getElementById('footer-title').innerHTML = track.title;
+      isPlaying = true;
+      document.getElementById('play-pause-btn').textContent = '❚❚';
       renderList();
-    }
 
-    function togglePlay() {
-      if (!player) return;
-      const state = player.getPlayerState();
-      if (state === YT.PlayerState.PLAYING) {
-        player.pauseVideo();
-      } else {
-        player.playVideo();
+      // اگر به ۳ ترک آخر لیست رسیدیم، خودکار آهنگ‌های جدید از یوتیوب اضافه کن (پخش نامحدود)
+      if (isInfiniteMode && currentIndex >= playlist.length - 3 && nextPageToken) {
+        fetchTracks(currentQuery, true);
       }
     }
 
-    function nextTrack(autoPlay = true) {
+    function togglePlay() {
+      if (isPlaying) {
+        sendYTCommand('pauseVideo');
+        isPlaying = false;
+        document.getElementById('play-pause-btn').textContent = '▶';
+      } else {
+        sendYTCommand('playVideo');
+        isPlaying = true;
+        document.getElementById('play-pause-btn').textContent = '❚❚';
+      }
+    }
+
+    function nextTrack() {
       if (playlist.length === 0) return;
-      selectTrack((currentIndex + 1) % playlist.length, autoPlay);
+      const nextIdx = (currentIndex + 1) % playlist.length;
+      playIndex(nextIdx);
     }
 
     function prevTrack() {
       if (playlist.length === 0) return;
-      selectTrack((currentIndex - 1 + playlist.length) % playlist.length, true);
+      const prevIdx = (currentIndex - 1 + playlist.length) % playlist.length;
+      playIndex(prevIdx);
     }
 
     function changeVolume() {
-      if (player) player.setVolume(document.getElementById('volume-bar').value);
+      const vol = document.getElementById('volume-bar').value;
+      sendYTCommand('setVolume', [parseInt(vol, 10)]);
     }
 
     function toggleRadioMode() {
-      isRadio247 = !isRadio247;
+      isInfiniteMode = !isInfiniteMode;
       const btn = document.getElementById('radio-mode-btn');
-      if (isRadio247) {
+      if (isInfiniteMode) {
         btn.className = 'flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 transition cursor-pointer';
-        btn.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span><span>24/7: ON</span>';
+        btn.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span><span>پخش نامحدود: روشن</span>';
       } else {
         btn.className = 'flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border border-zinc-600 bg-zinc-800 text-zinc-400 transition cursor-pointer';
-        btn.innerHTML = '<span>24/7: OFF</span>';
+        btn.innerHTML = '<span>پخش نامحدود: خاموش</span>';
       }
     }
+
+    // شروع خودکار با اولین دسته‌بندی به محض باز شدن صفحه
+    window.addEventListener('DOMContentLoaded', () => {
+      fetchTracks('Persian Deep House Remix Mix', false);
+    });
   </script>
 </body>
 </html>
