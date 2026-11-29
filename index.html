@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MAV Music | رادیو بی‌پایان یوتیوب • استریم ۲۴/۷ کلاب‌هاوس</title>
+  <title>MAV Music | رادیو مجازی امّا واقعی • استریم ۲۴/۷</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700;900&display=swap" rel="stylesheet">
@@ -76,6 +76,20 @@
   </header>
 
   <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
+
+    <!-- Welcome Banner -->
+    <section class="glass rounded-3xl p-5 sm:p-6 text-center relative overflow-hidden border border-violet-500/25 bg-gradient-to-l from-violet-950/50 via-zinc-900/70 to-fuchsia-950/40">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-400/25 text-violet-300 text-[11px] font-bold mb-2">
+        <span class="w-2 h-2 rounded-full bg-violet-400 animate-pulse"></span>
+        <span>پخش زنده و ۲۴ ساعته M.A.V</span>
+      </div>
+      <h2 class="text-xl sm:text-3xl font-black text-white tracking-tight">
+        به رادیو مجازی امّا واقعی خوش آمدید
+      </h2>
+      <p class="text-xs sm:text-sm text-zinc-300 mt-1.5">
+        گلچین بی‌نهایت موسیقی‌های ایرانی و جهانی • همراه لحظه‌های شما در کلاب‌هاوس
+      </p>
+    </section>
 
     <!-- Full Categorized Genre Hub -->
     <section class="glass rounded-3xl p-4 sm:p-5 space-y-3.5">
@@ -196,7 +210,6 @@
 
     const YOUTUBE_API_KEY = 'AIzaSyCiFnzs_DtVaHLWxHNKY2SlmL3AMG9-5IQ';
 
-    // بانک کلیدواژه‌های متنوع برای هر ژانر (جهت تغذیه بی‌نهایت بدون بازگشت به اول لیست)
     const GENRE_QUERIES = {
       ir_remix: [
         'Persian Deep House Remix Mix',
@@ -326,7 +339,6 @@
       ]
     };
 
-    // ورود با گوگل
     async function signInWithGoogle() {
       const { error } = await supabaseClient.auth.signInWithOAuth({
         provider: 'google',
@@ -359,7 +371,7 @@
     supabaseClient.auth.onAuthStateChange((_event, session) => updateAuthUI(session?.user ?? null));
 
     let playlist = [];
-    let seenVideoIds = new Set(); // جلوگیری از تکرار آهنگ‌ها
+    let seenVideoIds = new Set();
     let currentIndex = 0;
     let activeGenreKey = 'ir_remix';
     let queryRotationIndex = 0;
@@ -394,7 +406,6 @@
               isPlaying = false;
               document.getElementById('play-pause-btn').textContent = '▶';
             } else if (state === 0) {
-              // اتمام آهنگ -> حرکت خطی به آهنگ بعدی (بدون بازگشت به اول لیست)
               nextTrack();
             }
           }
@@ -408,7 +419,6 @@
       return queries[queryRotationIndex % queries.length];
     }
 
-    // دریافت موزیک از بانک بی‌پایان یوتیوب
     async function loadMoreEndlessTracks(resetList = false, autoStartFirst = false) {
       if (isLoadingMore) return;
       isLoadingMore = true;
@@ -438,7 +448,6 @@
           return;
         }
 
-        // اگر صفحه بعدی در همین کلیدواژه تمام شد، کلیدواژه بعدی همان ژانر را بچرخان
         if (data.nextPageToken) {
           nextPageToken = data.nextPageToken;
         } else {
@@ -561,7 +570,6 @@
       document.getElementById('play-pause-btn').textContent = '❚❚';
       renderList();
 
-      // هر زمان کمتر از ۶ آهنگ تا پایان صف باقی مانده باشد، خودکار ۲۵ آهنگ جدید تزریق کن
       if (isInfiniteMode && (playlist.length - currentIndex) <= 6) {
         loadMoreEndlessTracks(false, false);
       }
@@ -583,7 +591,6 @@
       if (playlist.length === 0) return;
       const nextIdx = currentIndex + 1;
 
-      // اگر به انتهای صف فعلی رسیدیم، به جای برگشتن به اول لیست، صبر کن آهنگ‌های جدید از بانک لود شوند
       if (nextIdx >= playlist.length) {
         if (isInfiniteMode) {
           await loadMoreEndlessTracks(false, false);
