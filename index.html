@@ -6,7 +6,7 @@
   <title>رادیو مجازی امّا واقعی | پخش زنده و ۲۴ ساعته</title>
   <meta name="description" content="گلچین بی‌نهایت موزیک ایرانی و خارجی • همراه شما در کلاب‌هاوس" />
   <meta property="og:title" content="رادیو مجازی امّا واقعی | پخش زنده و ۲۴ ساعته" />
-  <meta property="og:description" content="گلچین بی‌نهایت موزیک ایرانی و خارجی • موزیکت را انتخاب کن و در کلاب‌هاوس گوش بده" />
+  <meta property="og:description" content="گلچین بی‌نهایت موزیک ایرانی و خارجی • موزیکت را انتخاب کن و در کلاب‌هاوس زنده گوش بده" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://mav-music.vercel.app" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -15,33 +15,41 @@
   <style>
     body {
       font-family: 'Vazirmatn', sans-serif;
-      background: radial-gradient(circle at top left, #1e1b4b, #09090b 65%);
+      background: radial-gradient(circle at 80% 0%, rgba(124, 58, 237, 0.22), transparent 45%),
+                  radial-gradient(circle at 15% 15%, rgba(217, 155, 92, 0.14), transparent 40%),
+                  #09090b;
       color: #f4f4f5;
       min-height: 100vh;
     }
     .glass {
-      background: rgba(24, 24, 27, 0.72);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: rgba(17, 17, 22, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
+    .bronze-border {
+      border-color: rgba(212, 163, 106, 0.28);
+    }
+    .bronze-text {
+      color: #e2b07a;
+    }
     .active-track {
-      border-color: rgba(139, 92, 246, 0.85);
-      background: rgba(139, 92, 246, 0.18);
+      border-color: rgba(212, 163, 106, 0.75);
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(212, 163, 106, 0.12));
     }
     .cat-active {
-      background: linear-gradient(135deg, #7c3aed, #6d28d9);
+      background: linear-gradient(135deg, #6d28d9, #b47b44);
       color: #ffffff;
-      border-color: #a78bfa;
-      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35);
+      border-color: rgba(226, 176, 122, 0.75);
+      box-shadow: 0 6px 18px rgba(109, 40, 217, 0.35);
     }
     .tab-active {
-      background: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.25);
+      background: rgba(226, 176, 122, 0.16);
+      color: #f5d0a9;
+      border-color: rgba(226, 176, 122, 0.35);
     }
     input[type="range"] {
-      accent-color: #8b5cf6;
+      accent-color: #d4a36a;
     }
   </style>
 </head>
@@ -50,29 +58,34 @@
   <!-- Header -->
   <header class="sticky top-0 z-40 glass border-b border-white/10">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-violet-600 to-fuchsia-500 flex items-center justify-center font-black text-white shadow-lg shadow-violet-600/30 shrink-0">
-          MAV
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-black border bronze-border flex items-center justify-center overflow-hidden shadow-lg shadow-amber-950/40 shrink-0">
+          <img
+            id="brand-logo-img"
+            src=""
+            alt="لوگوی رادیو مجازی امّا واقعی"
+            class="w-full h-full object-cover"
+          />
         </div>
-        <div>
-          <h1 class="font-bold text-base sm:text-lg tracking-tight text-white">رادیو مجازی امّا واقعی</h1>
-          <p class="text-[11px] sm:text-xs text-zinc-400">MAV Music • 24/7 Clubdeck Stream</p>
+        <div class="truncate">
+          <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-white truncate">رادیو مجازی امّا واقعی</h1>
+          <p class="text-[11px] bronze-text truncate">استریم ۲۴ ساعته کلاب‌هاوس</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 sm:gap-3">
-        <button id="radio-mode-btn" onclick="toggleRadioMode()" class="flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 transition cursor-pointer">
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="radio-mode-btn" onclick="toggleRadioMode()" class="hidden sm:flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 text-emerald-300 transition cursor-pointer">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-          <span>بانک بی‌پایان: روشن</span>
+          <span>پخش بی‌نهایت: روشن</span>
         </button>
 
-        <button id="login-btn" onclick="signInWithGoogle()" class="flex items-center gap-2 bg-white text-zinc-900 hover:bg-zinc-200 transition px-3.5 py-2 rounded-xl text-xs font-bold shadow-md cursor-pointer">
+        <button id="login-btn" onclick="signInWithGoogle()" class="flex items-center gap-2 bg-white text-zinc-950 hover:bg-zinc-200 transition px-3.5 py-2 rounded-xl text-xs font-bold shadow-md cursor-pointer">
           <span>ورود با گوگل</span>
         </button>
 
         <div id="user-profile" class="hidden items-center gap-2">
-          <img id="user-avatar" src="" alt="Avatar" class="w-8 h-8 rounded-full border border-violet-500/50 object-cover" />
-          <button onclick="signOut()" class="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 px-2.5 py-1.5 rounded-lg cursor-pointer">
+          <img id="user-avatar" src="" alt="Avatar" class="w-8 h-8 rounded-full border bronze-border object-cover" />
+          <button onclick="signOut()" class="text-xs text-rose-300 bg-rose-500/10 border border-rose-500/20 px-2.5 py-1.5 rounded-lg cursor-pointer">
             خروج
           </button>
         </div>
@@ -82,37 +95,58 @@
 
   <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
 
-    <!-- Welcome Banner -->
-    <section class="glass rounded-3xl p-5 sm:p-6 text-center relative overflow-hidden border border-violet-500/25 bg-gradient-to-l from-violet-950/50 via-zinc-900/70 to-fuchsia-950/40">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-400/25 text-violet-300 text-[11px] font-bold mb-2">
-        <span class="w-2 h-2 rounded-full bg-violet-400 animate-pulse"></span>
-        <span>پخش زنده و ۲۴ ساعته M.A.V</span>
+    <!-- Clean Welcome & Dedication Hero -->
+    <section class="glass bronze-border rounded-3xl p-5 sm:p-7 relative overflow-hidden">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+        <div class="space-y-2 text-center md:text-right">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border bronze-border bronze-text text-[11px] font-bold">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span>پخش زنده • بدون تکرار</span>
+          </div>
+          <h2 class="text-xl sm:text-3xl font-black text-white tracking-tight">
+            به رادیو مجازی امّا واقعی خوش آمدید
+          </h2>
+          <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+            گلچین بی‌نهایت از موزیک‌های ایرانی و خارجی • همراه شما در کلاب‌هاوس
+          </p>
+          <p class="text-xs sm:text-sm font-bold bronze-text">
+            موزیکت را انتخاب کن و در کلاب‌هاوس زنده گوش بده
+          </p>
+        </div>
+
+        <!-- Clean Dedication Box -->
+        <div class="w-full md:w-80 bg-black/35 border border-white/10 rounded-2xl p-3.5 space-y-2 shrink-0">
+          <label for="dedication-input" class="block text-xs font-bold bronze-text">
+            به کی تقدیم می‌کنی؟
+          </label>
+          <input
+            id="dedication-input"
+            type="text"
+            oninput="updateDedicationPreview()"
+            placeholder="مثلاً: تقدیم به مامان یا یک دوست..."
+            class="w-full bg-zinc-900/90 border border-white/10 focus:border-amber-400/60 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none transition"
+          />
+          <p id="dedication-preview" class="text-[11px] text-zinc-400 truncate min-h-[16px]">
+            با هر انتخاب، پیغام تقدیم همراه موزیک ثبت می‌شود
+          </p>
+        </div>
       </div>
-      <h2 class="text-xl sm:text-3xl font-black text-white tracking-tight">
-        به رادیو مجازی امّا واقعی خوش آمدید
-      </h2>
-      <p class="text-xs sm:text-sm text-zinc-300 mt-2">
-        گلچین بی‌نهایت موزیک ایرانی و خارجی • همراه شما در کلاب‌هاوس
-      </p>
-      <p class="text-xs sm:text-sm font-bold text-violet-300 mt-1">
-        موزیکت را انتخاب کن و در کلاب‌هاوس گوش بده
-      </p>
     </section>
 
-    <!-- Full Categorized Genre Hub -->
+    <!-- Categorized Genre Hub -->
     <section class="glass rounded-3xl p-4 sm:p-5 space-y-3.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-xs sm:text-sm font-bold text-white">دسته‌بندی ژانرهای موسیقی (متصل به بانک بی‌پایان بدون تکرار)</h2>
+        <h3 class="text-xs sm:text-sm font-bold text-white">ژانرهای موسیقی (بانک بی‌نهایت)</h3>
         
-        <div class="flex items-center gap-1.5 bg-black/30 p-1 rounded-xl border border-white/5">
-          <button onclick="filterGenreGroup('all', this)" class="group-tab tab-active text-[11px] font-bold px-2.5 py-1 rounded-lg border border-transparent transition cursor-pointer">همه ژانرها</button>
+        <div class="flex items-center gap-1 bg-black/40 p-1 rounded-xl border border-white/10">
+          <button onclick="filterGenreGroup('all', this)" class="group-tab tab-active text-[11px] font-bold px-2.5 py-1 rounded-lg border border-transparent transition cursor-pointer">همه</button>
           <button onclick="filterGenreGroup('ir', this)" class="group-tab text-zinc-400 hover:text-white text-[11px] font-bold px-2.5 py-1 rounded-lg border border-transparent transition cursor-pointer">ایرانی</button>
           <button onclick="filterGenreGroup('intl', this)" class="group-tab text-zinc-400 hover:text-white text-[11px] font-bold px-2.5 py-1 rounded-lg border border-transparent transition cursor-pointer">خارجی</button>
         </div>
       </div>
 
       <div id="category-bar" class="flex flex-wrap gap-2">
-        <!-- Persian Genres -->
+        <!-- Iranian Genres First -->
         <button data-group="ir" data-genre="ir_remix" onclick="selectGenre(this)" class="cat-btn cat-active glass text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">ریمیکس و دیپ هاوس ایرانی</button>
         <button data-group="ir" data-genre="ir_pop" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">پاپ جدید ایرانی</button>
         <button data-group="ir" data-genre="ir_old" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">قدیمی و اصیل</button>
@@ -139,14 +173,14 @@
     <!-- Search Box -->
     <section class="glass rounded-3xl p-4 sm:p-5">
       <form onsubmit="searchYouTube(event)" class="flex gap-2">
-        <input id="yt-search-input" type="text" placeholder="نام آهنگ، خواننده یا سبک را جستجو و به صف اضافه کنید..." class="w-full glass rounded-2xl px-4 py-3 text-sm text-white placeholder-zinc-400 focus:outline-none focus:border-violet-500" required />
-        <button type="submit" id="search-btn" class="bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm px-6 py-3 rounded-2xl shadow-lg shadow-violet-600/30 transition shrink-0 cursor-pointer">
+        <input id="yt-search-input" type="text" placeholder="جستجوی نام آهنگ، خواننده یا سبک..." class="w-full bg-zinc-900/80 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white placeholder-zinc-400 focus:outline-none focus:border-amber-400/60" required />
+        <button type="submit" id="search-btn" class="bg-gradient-to-l from-violet-600 to-indigo-600 hover:opacity-95 text-white font-bold text-sm px-6 py-3 rounded-2xl shadow-lg shadow-violet-900/30 transition shrink-0 cursor-pointer">
           جستجو
         </button>
       </form>
     </section>
 
-    <!-- Active Video Player Section -->
+    <!-- Active Player Box -->
     <section class="glass rounded-3xl p-4 flex flex-col sm:flex-row items-center gap-4">
       <div class="w-full sm:w-72 aspect-video rounded-2xl overflow-hidden bg-black border border-white/10 shrink-0 relative">
         <iframe
@@ -159,32 +193,32 @@
           allowfullscreen>
         </iframe>
       </div>
-      <div class="space-y-2 text-center sm:text-right flex-1 w-full">
+      <div class="space-y-2 text-center sm:text-right flex-1 w-full min-w-0">
         <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-          <span class="text-[11px] font-bold text-violet-300 bg-violet-500/15 px-2.5 py-1 rounded-full">در حال پخش روی رادیو مجازی امّا واقعی</span>
-          <span id="queue-badge" class="text-[11px] text-emerald-300 bg-emerald-500/10 px-2.5 py-1 rounded-full">صف و امتیازدهی فعال</span>
+          <span class="text-[11px] font-bold bronze-text bg-amber-500/10 border bronze-border px-2.5 py-1 rounded-full">در حال پخش زنده</span>
+          <span id="now-playing-dedication" class="hidden text-[11px] font-bold text-violet-200 bg-violet-600/25 border border-violet-400/30 px-2.5 py-1 rounded-full"></span>
         </div>
         <h3 id="now-playing-title" class="text-base sm:text-lg font-bold text-white leading-snug">در حال اتصال به بانک موسیقی...</h3>
-        <p id="now-playing-channel" class="text-xs text-zinc-400">آماده پخش ۲۴ ساعته بدون تکرار</p>
+        <p id="now-playing-channel" class="text-xs text-zinc-400">رادیو مجازی امّا واقعی • پخش پیوسته</p>
         <div class="pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-2">
           <button onclick="nextTrack()" class="text-xs bg-white/10 hover:bg-white/20 text-white px-3.5 py-1.5 rounded-xl transition cursor-pointer">
             آهنگ بعدی ⏭
           </button>
-          <button onclick="switchViewTab('requests')" class="text-xs bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/30 px-3.5 py-1.5 rounded-xl transition cursor-pointer">
-            مشاهده صف، امتیاز و زمان پخش
+          <button onclick="switchViewTab('requests')" class="text-xs bg-amber-500/15 hover:bg-amber-500/25 bronze-text border bronze-border px-3.5 py-1.5 rounded-xl transition cursor-pointer">
+            صف و امتیازدهی
           </button>
         </div>
       </div>
     </section>
 
-    <!-- View Mode Switcher (Catalog vs Request Queue & Voting) -->
+    <!-- Queue & Requests Section -->
     <section class="space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2 bg-black/30 p-1 rounded-2xl border border-white/10">
-          <button id="tab-catalog" onclick="switchViewTab('catalog')" class="view-tab tab-active text-xs font-bold px-4 py-2 rounded-xl transition cursor-pointer">
-            لیست ژانر و جستجو
+        <div class="flex items-center gap-1.5 bg-black/40 p-1 rounded-2xl border border-white/10">
+          <button id="tab-catalog" onclick="switchViewTab('catalog')" class="view-tab tab-active text-xs font-bold px-4 py-2 rounded-xl border border-transparent transition cursor-pointer">
+            لیست موزیک‌ها
           </button>
-          <button id="tab-requests" onclick="switchViewTab('requests')" class="view-tab text-zinc-400 hover:text-white text-xs font-bold px-4 py-2 rounded-xl transition cursor-pointer">
+          <button id="tab-requests" onclick="switchViewTab('requests')" class="view-tab text-zinc-400 hover:text-white text-xs font-bold px-4 py-2 rounded-xl border border-transparent transition cursor-pointer">
             صف درخواست و امتیاز (<span id="req-count-badge">0</span>)
           </button>
         </div>
@@ -192,23 +226,20 @@
         <span id="queue-count" class="text-xs text-zinc-400"></span>
       </div>
 
-      <h3 id="list-heading" class="text-sm font-bold text-zinc-300">پلی‌لیست بی‌پایان: ریمیکس و دیپ هاوس ایرانی</h3>
+      <h3 id="list-heading" class="text-sm font-bold text-zinc-300">پلی‌لیست: ریمیکس و دیپ هاوس ایرانی</h3>
 
-      <!-- Catalog Grid -->
       <div id="track-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-
-      <!-- Request Queue & Voting Grid -->
       <div id="request-queue-list" class="hidden space-y-2.5"></div>
     </section>
 
   </main>
 
-  <!-- Sticky Bottom Controls -->
+  <!-- Sticky Bottom Bar -->
   <footer class="fixed bottom-0 inset-x-0 z-50 glass border-t border-white/10 px-4 py-3">
     <div class="max-w-5xl mx-auto flex items-center justify-between gap-4">
       <div class="truncate w-1/3">
         <p id="footer-title" class="text-xs sm:text-sm font-bold text-white truncate">رادیو مجازی امّا واقعی</p>
-        <p class="text-[11px] text-zinc-400 truncate">Endless Bank Engine</p>
+        <p id="footer-sub" class="text-[11px] bronze-text truncate">پخش زنده ۲۴ ساعته</p>
       </div>
 
       <div class="flex items-center justify-center gap-5 w-1/3">
@@ -227,6 +258,74 @@
   </footer>
 
   <script>
+    // ساخت لوگوی اختصاصی برنزی/بنفش مطابق طرح درخواستی در Canvas بدون نیاز به فایل خارجی
+    (function renderCustomLogo() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 160;
+      canvas.height = 160;
+      const ctx = canvas.getContext('2d');
+
+      const bgGrad = ctx.createLinearGradient(0, 0, 160, 160);
+      bgGrad.addColorStop(0, '#140f26');
+      bgGrad.addColorStop(1, '#09090b');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, 160, 160);
+
+      const goldGrad = ctx.createLinearGradient(20, 20, 140, 140);
+      goldGrad.addColorStop(0, '#f3d2a8');
+      goldGrad.addColorStop(0.5, '#c68b52');
+      goldGrad.addColorStop(1, '#7c4d25');
+
+      ctx.strokeStyle = goldGrad;
+      ctx.fillStyle = goldGrad;
+      ctx.lineWidth = 5;
+      ctx.lineJoin = 'round';
+
+      // حرف M چپ
+      ctx.beginPath();
+      ctx.moveTo(22, 128);
+      ctx.lineTo(22, 42);
+      ctx.lineTo(54, 92);
+      ctx.lineTo(80, 42);
+      ctx.stroke();
+
+      // حرف V مرکزی
+      ctx.beginPath();
+      ctx.moveTo(42, 34);
+      ctx.lineTo(80, 118);
+      ctx.lineTo(118, 34);
+      ctx.stroke();
+
+      // حرف M راست
+      ctx.beginPath();
+      ctx.moveTo(80, 42);
+      ctx.lineTo(106, 92);
+      ctx.lineTo(138, 42);
+      ctx.lineTo(138, 128);
+      ctx.stroke();
+
+      // نگین یاقوتی بنفش در مرکز
+      const gemGrad = ctx.createRadialGradient(80, 82, 2, 80, 84, 18);
+      gemGrad.addColorStop(0, '#e9d5ff');
+      gemGrad.addColorStop(0.55, '#7e22ce');
+      gemGrad.addColorStop(1, '#3b0764');
+
+      ctx.beginPath();
+      ctx.moveTo(80, 68);
+      ctx.lineTo(92, 84);
+      ctx.lineTo(80, 102);
+      ctx.lineTo(68, 84);
+      ctx.closePath();
+      ctx.fillStyle = gemGrad;
+      ctx.fill();
+      ctx.strokeStyle = '#f3d2a8';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      const imgEl = document.getElementById('brand-logo-img');
+      if (imgEl) imgEl.src = canvas.toDataURL('image/png');
+    })();
+
     const SUPABASE_URL = 'https://rdjvzxjmhmunjdjvcpzu.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_8-lfo6s7hsgE-Qmy9ADs7g_Y2_5jpZO';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -407,11 +506,28 @@
     let isInfiniteMode = true;
     let isPlaying = true;
     let isLoadingMore = false;
-    let activeViewTab = 'catalog';
-
-    // صف درخواست‌های کاربران با امتیاز و مدت‌زمان تقریبی
     let requestedQueue = JSON.parse(localStorage.getItem('mav_requested_queue') || '[]');
     let dbEnabled = false;
+
+    function getDedicationValue() {
+      return document.getElementById('dedication-input').value.trim();
+    }
+
+    function updateDedicationPreview() {
+      const val = getDedicationValue();
+      const preview = document.getElementById('dedication-preview');
+      preview.textContent = val ? `تقدیم به: ${val}` : 'با هر انتخاب، پیغام تقدیم همراه موزیک ثبت می‌شود';
+    }
+
+    function applyNowPlayingDedication(dedicationText) {
+      const badge = document.getElementById('now-playing-dedication');
+      if (dedicationText) {
+        badge.textContent = `تقدیم به: ${dedicationText}`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
 
     async function syncQueueFromCloud() {
       try {
@@ -431,10 +547,12 @@
     }
 
     async function addToRequestQueue(track, autoSwitch = false) {
-      const requesterName = currentUser?.user_metadata?.full_name || currentUser?.email?.split('@')[0] || 'شنونده اتاق';
+      const requesterName = currentUser?.user_metadata?.full_name || currentUser?.email?.split('@')[0] || 'شنونده';
+      const dedication = getDedicationValue();
       const existing = requestedQueue.find(r => r.video_id === track.videoId);
 
       if (existing) {
+        if (dedication) existing.dedication = dedication;
         await upvoteRequest(existing.id || existing.video_id);
         if (autoSwitch) switchViewTab('requests');
         return;
@@ -448,6 +566,7 @@
         thumb: track.thumb,
         votes: 1,
         requested_by: requesterName,
+        dedication: dedication,
         duration_sec: 210,
         created_at: new Date().toISOString()
       };
@@ -497,7 +616,6 @@
       if (idx === -1) return;
       const item = requestedQueue[idx];
 
-      // اگر کاربر در صف درخواست روی پخش زد، آن آهنگ را پخش و از صف در حال انتظار خارج می‌کنیم
       requestedQueue.splice(idx, 1);
       sortAndSaveQueue();
 
@@ -507,8 +625,9 @@
         iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*');
       };
       document.getElementById('now-playing-title').innerHTML = item.title;
-      document.getElementById('now-playing-channel').textContent = `${item.channel} • درخواست: ${item.requested_by}`;
+      document.getElementById('now-playing-channel').textContent = `${item.channel} • توسط ${item.requested_by || 'شنونده'}`;
       document.getElementById('footer-title').innerHTML = item.title;
+      applyNowPlayingDedication(item.dedication || '');
       isPlaying = true;
       document.getElementById('play-pause-btn').textContent = '❚❚';
 
@@ -528,11 +647,10 @@
     }
 
     function formatEtaText(positionIndex) {
-      // برآورد تقریبی زمان پخش بر اساس میانگین ~۳.۵ دقیقه برای هر آهنگ جلویی
       const totalSecondsAhead = positionIndex * 210;
-      if (positionIndex === 0) return 'نوبت بعدی (پخش به‌زودی)';
+      if (positionIndex === 0) return 'نوبت بعدی';
       const mins = Math.max(1, Math.round(totalSecondsAhead / 60));
-      return `پخش حدوداً در ${mins} دقیقه دیگر`;
+      return `حدود ${mins} دقیقه دیگر`;
     }
 
     function renderRequestQueue() {
@@ -543,9 +661,9 @@
 
       if (requestedQueue.length === 0) {
         container.innerHTML = `
-          <div class="glass rounded-2xl p-6 text-center space-y-2">
-            <p class="text-sm font-bold text-zinc-200">هنوز آهنگی در صف درخواست ثبت نشده است</p>
-            <p class="text-xs text-zinc-400">از تب «لیست ژانر و جستجو» یا کادر جستجو، روی دکمه «+ صف» بزنید تا آهنگ به صف امتیازدهی اضافه شود و زمان پخشش نمایش داده شود.</p>
+          <div class="glass rounded-2xl p-6 text-center space-y-1.5">
+            <p class="text-sm font-bold text-zinc-200">صف درخواست خالی است</p>
+            <p class="text-xs text-zinc-400">با زدن «+ صف» کنار هر موزیک، آهنگ وارد صف امتیازدهی و زمان پخش می‌شود.</p>
           </div>
         `;
         return;
@@ -557,22 +675,22 @@
         row.className = 'glass rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-white/10';
         row.innerHTML = `
           <div class="flex items-center gap-3 min-w-0">
-            <span class="w-7 h-7 rounded-xl bg-violet-600/25 text-violet-300 text-xs font-black flex items-center justify-center shrink-0">
+            <span class="w-7 h-7 rounded-xl bg-amber-500/15 bronze-text text-xs font-black flex items-center justify-center shrink-0">
               #${idx + 1}
             </span>
             <img src="${item.thumb || 'https://i.ytimg.com/vi/' + item.video_id + '/mqdefault.jpg'}" class="w-16 h-12 rounded-xl object-cover shrink-0" />
             <div class="min-w-0">
               <h4 class="text-xs sm:text-sm font-bold text-white truncate">${item.title}</h4>
               <div class="flex flex-wrap items-center gap-2 mt-1">
-                <span class="text-[11px] text-zinc-400 truncate">${item.channel}</span>
-                <span class="text-[11px] text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md font-semibold">${etaText}</span>
-                <span class="text-[11px] text-zinc-500">درخواست: ${item.requested_by || 'شنونده'}</span>
+                <span class="text-[11px] bronze-text font-semibold">${etaText}</span>
+                ${item.dedication ? `<span class="text-[11px] text-violet-200 bg-violet-600/20 px-2 py-0.5 rounded-md">تقدیم به: ${item.dedication}</span>` : ''}
+                <span class="text-[11px] text-zinc-500">توسط ${item.requested_by || 'شنونده'}</span>
               </div>
             </div>
           </div>
 
           <div class="flex items-center justify-end gap-2 shrink-0">
-            <button onclick="upvoteRequest('${item.id || item.video_id}')" class="flex items-center gap-1.5 bg-violet-600/20 hover:bg-violet-600/35 border border-violet-500/40 text-violet-200 text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer">
+            <button onclick="upvoteRequest('${item.id || item.video_id}')" class="flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 border bronze-border bronze-text text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer">
               <span>▲</span>
               <span>${item.votes || 1} امتیاز</span>
             </button>
@@ -586,7 +704,6 @@
     }
 
     function switchViewTab(tabName) {
-      activeViewTab = tabName;
       document.querySelectorAll('.view-tab').forEach(t => {
         t.classList.remove('tab-active');
         t.classList.add('text-zinc-400');
@@ -599,14 +716,14 @@
         document.getElementById('tab-requests').classList.remove('text-zinc-400');
         trackListEl.classList.add('hidden');
         reqListEl.classList.remove('hidden');
-        document.getElementById('list-heading').textContent = 'صف درخواست‌ها، امتیازدهی و زمان تقریبی پخش';
+        document.getElementById('list-heading').textContent = 'صف درخواست‌ها، امتیاز و زمان تقریبی پخش';
         renderRequestQueue();
       } else {
         document.getElementById('tab-catalog').classList.add('tab-active');
         document.getElementById('tab-catalog').classList.remove('text-zinc-400');
         reqListEl.classList.add('hidden');
         trackListEl.classList.remove('hidden');
-        document.getElementById('list-heading').textContent = 'لیست موزیک‌های آماده پخش';
+        document.getElementById('list-heading').textContent = 'لیست موزیک‌ها';
       }
     }
 
@@ -653,7 +770,7 @@
 
       const btn = document.getElementById('search-btn');
       if (resetList) {
-        btn.textContent = 'در حال بارگذاری...';
+        btn.textContent = 'جستجو...';
         playlist = [];
         seenVideoIds.clear();
         currentIndex = 0;
@@ -701,7 +818,7 @@
         renderList();
 
         if (autoStartFirst && playlist.length > 0) {
-          playIndex(0);
+          playIndex(0, false);
         }
       } catch (err) {
         console.error(err);
@@ -739,7 +856,7 @@
       customSearchMode = false;
       activeGenreKey = btnElement.getAttribute('data-genre');
       switchViewTab('catalog');
-      document.getElementById('list-heading').textContent = `پلی‌لیست بی‌پایان: ${btnElement.textContent}`;
+      document.getElementById('list-heading').textContent = `پلی‌لیست: ${btnElement.textContent}`;
       loadMoreEndlessTracks(true, true);
     }
 
@@ -751,7 +868,7 @@
       customSearchMode = true;
       customSearchQuery = query;
       switchViewTab('catalog');
-      document.getElementById('list-heading').textContent = `جستجوی بی‌پایان: "${query}"`;
+      document.getElementById('list-heading').textContent = `نتایج: "${query}"`;
       loadMoreEndlessTracks(true, true);
     }
 
@@ -762,9 +879,9 @@
 
       playlist.forEach((item, index) => {
         const div = document.createElement('div');
-        div.className = `glass rounded-2xl p-3 flex items-center justify-between gap-2 hover:border-violet-500/50 transition ${index === currentIndex ? 'active-track' : ''}`;
+        div.className = `glass rounded-2xl p-3 flex items-center justify-between gap-2 hover:border-amber-400/40 transition ${index === currentIndex ? 'active-track' : ''}`;
         div.innerHTML = `
-          <div onclick="playIndex(${index})" class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
+          <div onclick="playIndex(${index}, true)" class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
             <span class="text-[11px] font-bold text-zinc-500 w-5 text-center shrink-0">${index + 1}</span>
             <img src="${item.thumb}" class="w-16 h-12 rounded-xl object-cover shrink-0" />
             <div class="min-w-0">
@@ -773,10 +890,10 @@
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="event.stopPropagation(); addToRequestQueue(playlist[${index}], true)" title="افزودن به صف درخواست و امتیازدهی" class="text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-400/30 px-2.5 py-1.5 rounded-xl transition cursor-pointer">
+            <button onclick="event.stopPropagation(); addToRequestQueue(playlist[${index}], true)" class="text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/25 bronze-text border bronze-border px-2.5 py-1.5 rounded-xl transition cursor-pointer">
               + صف
             </button>
-            <button onclick="playIndex(${index})" class="w-8 h-8 rounded-full bg-violet-600/25 text-violet-300 flex items-center justify-center text-xs cursor-pointer">
+            <button onclick="playIndex(${index}, true)" class="w-8 h-8 rounded-full bg-violet-600/25 text-violet-200 flex items-center justify-center text-xs cursor-pointer">
               ${index === currentIndex ? '🔊' : '▶'}
             </button>
           </div>
@@ -785,7 +902,7 @@
       });
     }
 
-    function playIndex(index) {
+    function playIndex(index, useDedication = true) {
       if (playlist.length === 0) return;
       currentIndex = index;
       const track = playlist[index];
@@ -800,6 +917,7 @@
       document.getElementById('now-playing-title').innerHTML = track.title;
       document.getElementById('now-playing-channel').textContent = track.channel;
       document.getElementById('footer-title').innerHTML = track.title;
+      applyNowPlayingDedication(useDedication ? getDedicationValue() : '');
       isPlaying = true;
       document.getElementById('play-pause-btn').textContent = '❚❚';
       renderList();
@@ -822,7 +940,6 @@
     }
 
     async function nextTrack() {
-      // اگر در صف درخواست آهنگی با امتیاز ثبت شده باشد، اولویت با بالاترین امتیاز صف است
       if (requestedQueue.length > 0) {
         sortAndSaveQueue();
         const topItem = requestedQueue[0];
@@ -837,18 +954,18 @@
         if (isInfiniteMode) {
           await loadMoreEndlessTracks(false, false);
           if (nextIdx < playlist.length) {
-            playIndex(nextIdx);
+            playIndex(nextIdx, false);
           }
         }
         return;
       }
 
-      playIndex(nextIdx);
+      playIndex(nextIdx, false);
     }
 
     function prevTrack() {
       if (playlist.length === 0 || currentIndex <= 0) return;
-      playIndex(currentIndex - 1);
+      playIndex(currentIndex - 1, false);
     }
 
     function changeVolume() {
@@ -860,11 +977,11 @@
       isInfiniteMode = !isInfiniteMode;
       const btn = document.getElementById('radio-mode-btn');
       if (isInfiniteMode) {
-        btn.className = 'flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 transition cursor-pointer';
-        btn.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span><span>بانک بی‌پایان: روشن</span>';
+        btn.className = 'hidden sm:flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 text-emerald-300 transition cursor-pointer';
+        btn.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span><span>پخش بی‌نهایت: روشن</span>';
       } else {
-        btn.className = 'flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border border-zinc-600 bg-zinc-800 text-zinc-400 transition cursor-pointer';
-        btn.innerHTML = '<span>بانک بی‌پایان: خاموش</span>';
+        btn.className = 'hidden sm:flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border border-zinc-600 bg-zinc-800 text-zinc-400 transition cursor-pointer';
+        btn.innerHTML = '<span>پخش بی‌نهایت: خاموش</span>';
       }
     }
 
