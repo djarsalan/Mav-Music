@@ -193,7 +193,7 @@
       </div>
     </section>
 
-    <!-- Stylish Dedication Box Right Where Users Pick Music (Works for All Guests & Google Users) -->
+    <!-- Stylish Dedication Box Right Where Users Pick Music -->
     <section class="dedication-card rounded-3xl p-4 sm:p-5 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
@@ -388,6 +388,16 @@
     let isHostBroadcaster = localStorage.getItem('mav_is_host') === 'true';
     let lastSyncedVideoId = '';
     let lastSyncedStartedAt = '';
+    let lastSyncedTitle = '';
+
+    function applyNowPlayingTrack(titleText, channelText, dedicationText = '') {
+      const cleanTitle = (titleText || '').trim() || 'موزیک در حال پخش';
+      const cleanChannel = (channelText || '').trim() || 'رادیو مجازی امّا واقعی';
+      document.getElementById('now-playing-title').textContent = cleanTitle;
+      document.getElementById('now-playing-channel').textContent = cleanChannel;
+      document.getElementById('footer-title').textContent = cleanTitle;
+      applyNowPlayingDedication(dedicationText);
+    }
 
     function updateHostUI() {
       const btn = document.getElementById('host-mode-btn');
@@ -450,6 +460,7 @@
           });
         lastSyncedVideoId = vid;
         lastSyncedStartedAt = nowIso;
+        lastSyncedTitle = track.title || '';
       } catch (_) {}
     }
 
@@ -466,24 +477,31 @@
           if (playlist.length > 0 && !lastSyncedVideoId) {
             const track = playlist[0];
             lastSyncedVideoId = track.videoId;
+            lastSyncedTitle = track.title || '';
             const iframe = document.getElementById('yt-iframe');
             iframe.src = `https://www.youtube.com/embed/${track.videoId}?autoplay=1&enablejsapi=1&rel=0&playsinline=1&origin=${encodeURIComponent(window.location.origin)}`;
-            document.getElementById('now-playing-title').innerHTML = track.title;
-            document.getElementById('now-playing-channel').textContent = track.channel;
-            document.getElementById('footer-title').innerHTML = track.title;
+            applyNowPlayingTrack(track.title, track.channel, '');
           }
           return;
         }
 
-        document.getElementById('now-playing-title').innerHTML = data.title;
-        document.getElementById('now-playing-channel').textContent = `${data.channel} • پخش زنده استودیو کلاب‌هاوس`;
-        document.getElementById('footer-title').innerHTML = data.title;
-        applyNowPlayingDedication(data.dedication || '');
+        const trackTitle = (data.title && data.title.trim() && data.title !== 'رادیو مجازی امّا واقعی • پخش زنده')
+          ? data.title
+          : (lastSyncedTitle || 'موزیک در حال پخش');
+
+        applyNowPlayingTrack(
+          trackTitle,
+          `${data.channel || 'رادیو مجازی امّا واقعی'} • پخش زنده استودیو کلاب‌هاوس`,
+          data.dedication || ''
+        );
 
         const startedChanged = data.started_at && data.started_at !== lastSyncedStartedAt;
-        if (forceReload || lastSyncedVideoId !== data.video_id || startedChanged) {
+        const titleChanged = trackTitle !== lastSyncedTitle;
+
+        if (forceReload || lastSyncedVideoId !== data.video_id || startedChanged || titleChanged) {
           lastSyncedVideoId = data.video_id;
           lastSyncedStartedAt = data.started_at || '';
+          lastSyncedTitle = trackTitle;
           const elapsedSec = data.started_at
             ? Math.max(0, Math.min(3600, Math.floor((Date.now() - new Date(data.started_at).getTime()) / 1000)))
             : 0;
@@ -681,15 +699,17 @@
       sortAndSaveQueue();
 
       lastSyncedVideoId = item.video_id;
+      lastSyncedTitle = item.title || '';
       const iframe = document.getElementById('yt-iframe');
       iframe.src = `https://www.youtube.com/embed/${item.video_id}?autoplay=1&enablejsapi=1&rel=0&playsinline=1&origin=${encodeURIComponent(window.location.origin)}`;
       iframe.onload = () => {
         iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*');
       };
-      document.getElementById('now-playing-title').innerHTML = item.title;
-      document.getElementById('now-playing-channel').textContent = `${item.channel} • توسط ${item.requested_by || 'شنونده'}`;
-      document.getElementById('footer-title').innerHTML = item.title;
-      applyNowPlayingDedication(item.dedication || '');
+      applyNowPlayingTrack(
+        item.title,
+        `${item.channel} • توسط ${item.requested_by || 'شنونده'}`,
+        item.dedication || ''
+      );
       isPlaying = true;
       document.getElementById('play-pause-btn').textContent = '❚❚';
 
@@ -974,6 +994,7 @@
       const track = playlist[index];
       const dedicationText = useDedication ? getDedicationValue() : '';
       lastSyncedVideoId = track.videoId;
+      lastSyncedTitle = track.title || '';
       const iframe = document.getElementById('yt-iframe');
 
       iframe.src = `https://www.youtube.com/embed/${track.videoId}?autoplay=1&enablejsapi=1&rel=0&playsinline=1&origin=${encodeURIComponent(window.location.origin)}`;
@@ -982,10 +1003,7 @@
         iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*');
       };
 
-      document.getElementById('now-playing-title').innerHTML = track.title;
-      document.getElementById('now-playing-channel').textContent = track.channel;
-      document.getElementById('footer-title').innerHTML = track.title;
-      applyNowPlayingDedication(dedicationText);
+      applyNowPlayingTrack(track.title, track.channel, dedicationText);
       isPlaying = true;
       document.getElementById('play-pause-btn').textContent = '❚❚';
       renderList();
