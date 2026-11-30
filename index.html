@@ -74,7 +74,6 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <!-- Host Studio Toggle -->
         <button id="host-mode-btn" onclick="toggleHostBroadcastMode()" class="flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border border-zinc-600 bg-zinc-800/80 text-zinc-300 transition cursor-pointer">
           <span id="host-dot" class="w-2 h-2 rounded-full bg-zinc-400"></span>
           <span id="host-label">شنونده زنده</span>
@@ -134,7 +133,7 @@
       </div>
     </section>
 
-    <!-- Active Live Player Box (Moved High Up So Visitors Immediately See What's Live) -->
+    <!-- Active Live Player Box -->
     <section class="glass bronze-border rounded-3xl p-4 flex flex-col sm:flex-row items-center gap-4">
       <div class="w-full sm:w-72 aspect-video rounded-2xl overflow-hidden bg-black border border-white/10 shrink-0 relative">
         <iframe
@@ -151,7 +150,7 @@
         <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
           <span id="live-status-pill" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-rose-200 bg-rose-600/25 border border-rose-400/40 px-2.5 py-1 rounded-full">
             <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span>
-            <span>در حال پخش زنده روی استریم</span>
+            <span id="live-status-text">در حال پخش زنده روی استریم</span>
           </span>
           <span id="now-playing-dedication" class="hidden text-[11px] font-bold text-violet-200 bg-violet-600/25 border border-violet-400/30 px-2.5 py-1 rounded-full"></span>
         </div>
@@ -174,7 +173,7 @@
     <!-- Categorized Genre Hub -->
     <section class="glass rounded-3xl p-4 sm:p-5 space-y-3.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 class="text-xs sm:text-sm font-bold text-white">ژانرهای موسیقی (بانک بی‌نهایت)</h3>
+        <h3 class="text-xs sm:text-sm font-bold text-white">ژانرهای موسیقی (انتخاب و افزودن به صف)</h3>
         
         <div class="flex items-center gap-1 bg-black/40 p-1 rounded-xl border border-white/10">
           <button onclick="filterGenreGroup('all', this)" class="group-tab tab-active text-[11px] font-bold px-2.5 py-1 rounded-lg border border-transparent transition cursor-pointer">همه</button>
@@ -360,14 +359,18 @@
       const btn = document.getElementById('host-mode-btn');
       const dot = document.getElementById('host-dot');
       const label = document.getElementById('host-label');
+      const statusText = document.getElementById('live-status-text');
+
       if (isHostBroadcaster) {
         btn.className = 'flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border border-rose-500/50 bg-rose-600/20 text-rose-200 transition cursor-pointer';
         dot.className = 'w-2 h-2 rounded-full bg-rose-500 animate-ping';
-        label.textContent = 'استودیو LIVE (فرستنده)';
+        label.textContent = 'استودیو LIVE';
+        statusText.textContent = 'پخش زنده استودیو (فرستنده اصلی)';
       } else {
         btn.className = 'flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border border-zinc-600 bg-zinc-800/80 text-zinc-300 transition cursor-pointer';
         dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
         label.textContent = 'شنونده زنده';
+        statusText.textContent = 'همگام با پخش زنده استودیو';
       }
     }
 
@@ -579,6 +582,12 @@
     }
 
     function playRequestedTrack(itemId) {
+      if (!isHostBroadcaster) {
+        upvoteRequest(itemId);
+        switchViewTab('requests');
+        return;
+      }
+
       const idx = requestedQueue.findIndex(r => String(r.id) === String(itemId) || r.video_id === itemId);
       if (idx === -1) return;
       const item = requestedQueue[idx];
@@ -598,9 +607,7 @@
       isPlaying = true;
       document.getElementById('play-pause-btn').textContent = '❚❚';
 
-      if (isHostBroadcaster) {
-        broadcastLiveState(item, item.dedication || '', true);
-      }
+      broadcastLiveState(item, item.dedication || '', true);
 
       if (dbEnabled && item.id && !String(item.id).startsWith('req_')) {
         supabaseClient.from('radio_queue').delete().eq('id', item.id).then(() => {});
@@ -665,9 +672,7 @@
               <span>▲</span>
               <span>${item.votes || 1} امتیاز</span>
             </button>
-            <button onclick="playRequestedTrack('${item.id || item.video_id}')" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer">
-              پخش ▶
-            </button>
+            ${isHostBroadcaster ? `<button onclick="playRequestedTrack('${item.id || item.video_id}')" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer">پخش ▶</button>` : ''}
           </div>
         `;
         container.appendChild(row);
@@ -721,7 +726,7 @@
             } else if (state === 2) {
               isPlaying = false;
               document.getElementById('play-pause-btn').textContent = '▶';
-            } else if (state === 0) {
+            } else if (state === 0 && isHostBroadcaster) {
               nextTrack();
             }
           }
@@ -825,6 +830,7 @@
       activeGenreKey = btnElement.getAttribute('data-genre');
       switchViewTab('catalog');
       document.getElementById('list-heading').textContent = `پلی‌لیست: ${btnElement.textContent}`;
+      // همیشه لیست این ژانر را نشان بده تا کاربر بتواند به صف اضافه کند، ولی فقط اگر فرستنده باشد پخش را تغییر می‌دهد
       loadMoreEndlessTracks(true, isHostBroadcaster);
     }
 
@@ -849,7 +855,7 @@
         const div = document.createElement('div');
         div.className = `glass rounded-2xl p-3 flex items-center justify-between gap-2 hover:border-amber-400/40 transition ${index === currentIndex && isHostBroadcaster ? 'active-track' : ''}`;
         div.innerHTML = `
-          <div onclick="playIndex(${index}, true)" class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
+          <div onclick="handleTrackRowClick(${index})" class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
             <span class="text-[11px] font-bold text-zinc-500 w-5 text-center shrink-0">${index + 1}</span>
             <img src="${item.thumb}" class="w-16 h-12 rounded-xl object-cover shrink-0" />
             <div class="min-w-0">
@@ -861,8 +867,8 @@
             <button onclick="event.stopPropagation(); addToRequestQueue(playlist[${index}], true)" class="text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/25 bronze-text border bronze-border px-2.5 py-1.5 rounded-xl transition cursor-pointer">
               + صف
             </button>
-            <button onclick="playIndex(${index}, true)" class="w-8 h-8 rounded-full bg-violet-600/25 text-violet-200 flex items-center justify-center text-xs cursor-pointer">
-              ▶
+            <button onclick="event.stopPropagation(); handleTrackRowClick(${index})" class="w-8 h-8 rounded-full bg-violet-600/25 text-violet-200 flex items-center justify-center text-xs cursor-pointer">
+              ${isHostBroadcaster ? '▶' : '+'}
             </button>
           </div>
         `;
@@ -870,8 +876,18 @@
       });
     }
 
+    function handleTrackRowClick(index) {
+      if (!playlist[index]) return;
+      if (isHostBroadcaster) {
+        playIndex(index, true);
+      } else {
+        // در حالت شنونده زنده، کلیک روی آهنگ به جای شکستن پخش زنده، آن را به صف درخواست و امتیازدهی می‌فرستد
+        addToRequestQueue(playlist[index], true);
+      }
+    }
+
     function playIndex(index, useDedication = true) {
-      if (playlist.length === 0) return;
+      if (!isHostBroadcaster || playlist.length === 0) return;
       currentIndex = index;
       const track = playlist[index];
       const dedicationText = useDedication ? getDedicationValue() : '';
@@ -891,9 +907,7 @@
       document.getElementById('play-pause-btn').textContent = '❚❚';
       renderList();
 
-      if (isHostBroadcaster) {
-        broadcastLiveState(track, dedicationText, true);
-      }
+      broadcastLiveState(track, dedicationText, true);
 
       if (isInfiniteMode && (playlist.length - currentIndex) <= 6) {
         loadMoreEndlessTracks(false, false);
@@ -913,6 +927,11 @@
     }
 
     async function nextTrack() {
+      if (!isHostBroadcaster) {
+        syncWithStudioLive(true);
+        return;
+      }
+
       if (requestedQueue.length > 0) {
         sortAndSaveQueue();
         const topItem = requestedQueue[0];
@@ -937,6 +956,10 @@
     }
 
     function prevTrack() {
+      if (!isHostBroadcaster) {
+        syncWithStudioLive(true);
+        return;
+      }
       if (playlist.length === 0 || currentIndex <= 0) return;
       playIndex(currentIndex - 1, false);
     }
@@ -946,23 +969,47 @@
       sendYTCommand('setVolume', [parseInt(vol, 10)]);
     }
 
+    function subscribeRealtimeUpdates() {
+      try {
+        supabaseClient
+          .channel('mav-radio-live')
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'radio_live_state' },
+            () => {
+              if (!isHostBroadcaster) {
+                syncWithStudioLive(false);
+              }
+            }
+          )
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'radio_queue' },
+            () => {
+              syncQueueFromCloud();
+            }
+          )
+          .subscribe();
+      } catch (_) {}
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       updateHostUI();
       renderRequestQueue();
       syncQueueFromCloud();
+      subscribeRealtimeUpdates();
       loadMoreEndlessTracks(true, isHostBroadcaster);
 
       if (!isHostBroadcaster) {
         syncWithStudioLive(true);
       }
 
-      // همگام‌سازی مداوم صف و پخش زنده استودیو هر ۶ ثانیه برای همه شنوندگان
       setInterval(() => {
         syncQueueFromCloud();
         if (!isHostBroadcaster) {
           syncWithStudioLive(false);
         }
-      }, 6000);
+      }, 4000);
     });
   </script>
 </body>
