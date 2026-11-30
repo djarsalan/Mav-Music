@@ -380,7 +380,7 @@
       updateHostUI();
       if (isHostBroadcaster && playlist[currentIndex]) {
         broadcastLiveState(playlist[currentIndex], getDedicationValue(), true);
-      } else {
+      } else if (!isHostBroadcaster) {
         syncWithStudioLive(true);
       }
     }
@@ -582,12 +582,6 @@
     }
 
     function playRequestedTrack(itemId) {
-      if (!isHostBroadcaster) {
-        upvoteRequest(itemId);
-        switchViewTab('requests');
-        return;
-      }
-
       const idx = requestedQueue.findIndex(r => String(r.id) === String(itemId) || r.video_id === itemId);
       if (idx === -1) return;
       const item = requestedQueue[idx];
@@ -607,7 +601,9 @@
       isPlaying = true;
       document.getElementById('play-pause-btn').textContent = '❚❚';
 
-      broadcastLiveState(item, item.dedication || '', true);
+      if (isHostBroadcaster) {
+        broadcastLiveState(item, item.dedication || '', true);
+      }
 
       if (dbEnabled && item.id && !String(item.id).startsWith('req_')) {
         supabaseClient.from('radio_queue').delete().eq('id', item.id).then(() => {});
@@ -672,7 +668,9 @@
               <span>▲</span>
               <span>${item.votes || 1} امتیاز</span>
             </button>
-            ${isHostBroadcaster ? `<button onclick="playRequestedTrack('${item.id || item.video_id}')" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer">پخش ▶</button>` : ''}
+            <button onclick="playRequestedTrack('${item.id || item.video_id}')" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer">
+              پخش ▶
+            </button>
           </div>
         `;
         container.appendChild(row);
@@ -726,7 +724,7 @@
             } else if (state === 2) {
               isPlaying = false;
               document.getElementById('play-pause-btn').textContent = '▶';
-            } else if (state === 0 && isHostBroadcaster) {
+            } else if (state === 0) {
               nextTrack();
             }
           }
@@ -790,7 +788,7 @@
         playlist = playlist.concat(freshTracks);
         renderList();
 
-        if (autoStartFirst && playlist.length > 0 && isHostBroadcaster) {
+        if (autoStartFirst && playlist.length > 0) {
           playIndex(0, false);
         }
       } catch (err) {
@@ -830,7 +828,6 @@
       activeGenreKey = btnElement.getAttribute('data-genre');
       switchViewTab('catalog');
       document.getElementById('list-heading').textContent = `پلی‌لیست: ${btnElement.textContent}`;
-      // همیشه لیست این ژانر را نشان بده تا کاربر بتواند به صف اضافه کند، ولی فقط اگر فرستنده باشد پخش را تغییر می‌دهد
       loadMoreEndlessTracks(true, isHostBroadcaster);
     }
 
@@ -843,7 +840,7 @@
       customSearchQuery = query;
       switchViewTab('catalog');
       document.getElementById('list-heading').textContent = `نتایج: "${query}"`;
-      loadMoreEndlessTracks(true, isHostBroadcaster);
+      loadMoreEndlessTracks(true, true);
     }
 
     function renderList() {
@@ -853,9 +850,9 @@
 
       playlist.forEach((item, index) => {
         const div = document.createElement('div');
-        div.className = `glass rounded-2xl p-3 flex items-center justify-between gap-2 hover:border-amber-400/40 transition ${index === currentIndex && isHostBroadcaster ? 'active-track' : ''}`;
+        div.className = `glass rounded-2xl p-3 flex items-center justify-between gap-2 hover:border-amber-400/40 transition ${index === currentIndex ? 'active-track' : ''}`;
         div.innerHTML = `
-          <div onclick="handleTrackRowClick(${index})" class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
+          <div onclick="playIndex(${index}, true)" class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
             <span class="text-[11px] font-bold text-zinc-500 w-5 text-center shrink-0">${index + 1}</span>
             <img src="${item.thumb}" class="w-16 h-12 rounded-xl object-cover shrink-0" />
             <div class="min-w-0">
@@ -867,8 +864,8 @@
             <button onclick="event.stopPropagation(); addToRequestQueue(playlist[${index}], true)" class="text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/25 bronze-text border bronze-border px-2.5 py-1.5 rounded-xl transition cursor-pointer">
               + صف
             </button>
-            <button onclick="event.stopPropagation(); handleTrackRowClick(${index})" class="w-8 h-8 rounded-full bg-violet-600/25 text-violet-200 flex items-center justify-center text-xs cursor-pointer">
-              ${isHostBroadcaster ? '▶' : '+'}
+            <button onclick="event.stopPropagation(); playIndex(${index}, true)" class="w-8 h-8 rounded-full bg-violet-600/25 text-violet-200 flex items-center justify-center text-xs cursor-pointer">
+              ▶
             </button>
           </div>
         `;
@@ -876,18 +873,8 @@
       });
     }
 
-    function handleTrackRowClick(index) {
-      if (!playlist[index]) return;
-      if (isHostBroadcaster) {
-        playIndex(index, true);
-      } else {
-        // در حالت شنونده زنده، کلیک روی آهنگ به جای شکستن پخش زنده، آن را به صف درخواست و امتیازدهی می‌فرستد
-        addToRequestQueue(playlist[index], true);
-      }
-    }
-
     function playIndex(index, useDedication = true) {
-      if (!isHostBroadcaster || playlist.length === 0) return;
+      if (playlist.length === 0) return;
       currentIndex = index;
       const track = playlist[index];
       const dedicationText = useDedication ? getDedicationValue() : '';
@@ -907,7 +894,9 @@
       document.getElementById('play-pause-btn').textContent = '❚❚';
       renderList();
 
-      broadcastLiveState(track, dedicationText, true);
+      if (isHostBroadcaster) {
+        broadcastLiveState(track, dedicationText, true);
+      }
 
       if (isInfiniteMode && (playlist.length - currentIndex) <= 6) {
         loadMoreEndlessTracks(false, false);
@@ -927,11 +916,6 @@
     }
 
     async function nextTrack() {
-      if (!isHostBroadcaster) {
-        syncWithStudioLive(true);
-        return;
-      }
-
       if (requestedQueue.length > 0) {
         sortAndSaveQueue();
         const topItem = requestedQueue[0];
@@ -956,10 +940,6 @@
     }
 
     function prevTrack() {
-      if (!isHostBroadcaster) {
-        syncWithStudioLive(true);
-        return;
-      }
       if (playlist.length === 0 || currentIndex <= 0) return;
       playIndex(currentIndex - 1, false);
     }
@@ -998,18 +978,14 @@
       renderRequestQueue();
       syncQueueFromCloud();
       subscribeRealtimeUpdates();
-      loadMoreEndlessTracks(true, isHostBroadcaster);
-
-      if (!isHostBroadcaster) {
-        syncWithStudioLive(true);
-      }
+      loadMoreEndlessTracks(true, true);
 
       setInterval(() => {
         syncQueueFromCloud();
         if (!isHostBroadcaster) {
           syncWithStudioLive(false);
         }
-      }, 4000);
+      }, 6000);
     });
   </script>
 </body>
