@@ -27,6 +27,13 @@
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
+    .dedication-card {
+      background: linear-gradient(135deg, rgba(109, 40, 217, 0.16), rgba(180, 123, 68, 0.12));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(226, 176, 122, 0.34);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
     .bronze-border {
       border-color: rgba(212, 163, 106, 0.28);
     }
@@ -95,41 +102,22 @@
 
   <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
 
-    <!-- Clean Welcome & Dedication Hero -->
+    <!-- Clean Welcome Hero -->
     <section class="glass bronze-border rounded-3xl p-5 sm:p-7 relative overflow-hidden">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
-        <div class="space-y-2 text-center md:text-right">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/35 text-rose-300 text-[11px] font-bold">
-            <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
-            <span>پخش زنده همگام با اتاق کلاب‌هاوس</span>
-          </div>
-          <h2 class="text-xl sm:text-3xl font-black text-white tracking-tight">
-            به رادیو مجازی امّا واقعی خوش آمدید
-          </h2>
-          <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-            گلچین بی‌نهایت از موزیک‌های ایرانی و خارجی • همراه شما در کلاب‌هاوس
-          </p>
-          <p class="text-xs sm:text-sm font-bold bronze-text">
-            موزیکت را انتخاب کن و در کلاب‌هاوس زنده گوش بده
-          </p>
+      <div class="space-y-2 text-center md:text-right">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/35 text-rose-300 text-[11px] font-bold">
+          <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+          <span>پخش زنده همگام با اتاق کلاب‌هاوس</span>
         </div>
-
-        <!-- Clean Dedication Box -->
-        <div class="w-full md:w-80 bg-black/35 border border-white/10 rounded-2xl p-3.5 space-y-2 shrink-0">
-          <label for="dedication-input" class="block text-xs font-bold bronze-text">
-            به کی تقدیم می‌کنی؟
-          </label>
-          <input
-            id="dedication-input"
-            type="text"
-            oninput="updateDedicationPreview()"
-            placeholder="مثلاً: تقدیم به مامان یا یک دوست..."
-            class="w-full bg-zinc-900/90 border border-white/10 focus:border-amber-400/60 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none transition"
-          />
-          <p id="dedication-preview" class="text-[11px] text-zinc-400 truncate min-h-[16px]">
-            با افزودن به صف، پیغام تقدیم ثبت می‌شود
-          </p>
-        </div>
+        <h2 class="text-xl sm:text-3xl font-black text-white tracking-tight">
+          به رادیو مجازی امّا واقعی خوش آمدید
+        </h2>
+        <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+          گلچین بی‌نهایت از موزیک‌های ایرانی و خارجی • همراه شما در کلاب‌هاوس
+        </p>
+        <p class="text-xs sm:text-sm font-bold bronze-text">
+          موزیکت را انتخاب کن و در کلاب‌هاوس زنده گوش بده
+        </p>
       </div>
     </section>
 
@@ -202,6 +190,51 @@
         <button data-group="intl" data-genre="intl_inst" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">بی‌کلام، پیانو و باران</button>
         <button data-group="intl" data-genre="intl_jazz" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">کلاسیک راک و جاز</button>
         <button data-group="intl" data-genre="intl_oriental" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">عربی و ترکی (لانژ و بی‌کلام)</button>
+      </div>
+    </section>
+
+    <!-- Stylish Dedication Box Right Where Users Pick Music (Works for All Guests & Google Users) -->
+    <section class="dedication-card rounded-3xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-2xl bg-amber-500/20 border bronze-border flex items-center justify-center text-sm">💝</span>
+          <div>
+            <label for="dedication-input" class="block text-xs sm:text-sm font-extrabold text-white">
+              این موزیک را به کی تقدیم می‌کنی؟
+            </label>
+            <p class="text-[11px] text-zinc-400">
+              بدون نیاز به حساب کاربری • روی درخواست شما در صف ثبت می‌شود
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="clearDedication()"
+          class="text-[11px] text-zinc-400 hover:text-amber-300 bg-black/35 border border-white/10 px-2.5 py-1 rounded-xl transition cursor-pointer">
+          پاک کردن
+        </button>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <input
+          id="dedication-input"
+          type="text"
+          oninput="updateDedicationPreview()"
+          placeholder="نام شخص یا یک جمله کوتاه (مثلاً: تقدیم به مامان، عشقم، رفیق قدیمی...)"
+          class="flex-1 bg-zinc-950/75 border border-white/15 focus:border-amber-400/70 rounded-2xl px-4 py-2.5 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none transition"
+        />
+        <div id="dedication-badge-live" class="flex items-center justify-center sm:justify-start px-3.5 py-2 rounded-2xl bg-violet-600/20 border border-violet-400/30 text-xs font-bold text-violet-200 shrink-0">
+          <span id="dedication-preview">تقدیم به: انتخاب نشده</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+        <span class="text-[11px] text-zinc-400 ml-1">انتخاب سریع:</span>
+        <button type="button" onclick="setQuickDedication('مامان عزیزم')" class="text-[11px] font-semibold bg-white/5 hover:bg-amber-500/20 text-zinc-200 hover:text-amber-200 border border-white/10 px-2.5 py-1 rounded-xl transition cursor-pointer">مامان عزیزم</button>
+        <button type="button" onclick="setQuickDedication('عشقم ❤️')" class="text-[11px] font-semibold bg-white/5 hover:bg-amber-500/20 text-zinc-200 hover:text-amber-200 border border-white/10 px-2.5 py-1 rounded-xl transition cursor-pointer">عشقم ❤️</button>
+        <button type="button" onclick="setQuickDedication('یک دوست ویژه')" class="text-[11px] font-semibold bg-white/5 hover:bg-amber-500/20 text-zinc-200 hover:text-amber-200 border border-white/10 px-2.5 py-1 rounded-xl transition cursor-pointer">یک دوست ویژه</button>
+        <button type="button" onclick="setQuickDedication('کل بچه‌های روم')" class="text-[11px] font-semibold bg-white/5 hover:bg-amber-500/20 text-zinc-200 hover:text-amber-200 border border-white/10 px-2.5 py-1 rounded-xl transition cursor-pointer">کل بچه‌های روم</button>
+        <button type="button" onclick="setQuickDedication('تقدیم به خودم')" class="text-[11px] font-semibold bg-white/5 hover:bg-amber-500/20 text-zinc-200 hover:text-amber-200 border border-white/10 px-2.5 py-1 rounded-xl transition cursor-pointer">تقدیم به خودم</button>
       </div>
     </section>
 
@@ -515,10 +548,22 @@
       return document.getElementById('dedication-input').value.trim();
     }
 
+    function setQuickDedication(text) {
+      const input = document.getElementById('dedication-input');
+      input.value = text;
+      updateDedicationPreview();
+    }
+
+    function clearDedication() {
+      const input = document.getElementById('dedication-input');
+      input.value = '';
+      updateDedicationPreview();
+    }
+
     function updateDedicationPreview() {
       const val = getDedicationValue();
       const preview = document.getElementById('dedication-preview');
-      preview.textContent = val ? `تقدیم به: ${val}` : 'با افزودن به صف، پیغام تقدیم ثبت می‌شود';
+      preview.textContent = val ? `تقدیم به: ${val}` : 'تقدیم به: انتخاب نشده';
     }
 
     function applyNowPlayingDedication(dedicationText) {
@@ -541,7 +586,11 @@
 
         if (!error && Array.isArray(data)) {
           dbEnabled = true;
-          requestedQueue = data;
+          const localMap = new Map(requestedQueue.map(x => [x.video_id, x.dedication || '']));
+          requestedQueue = data.map(row => ({
+            ...row,
+            dedication: row.dedication || localMap.get(row.video_id) || ''
+          }));
           localStorage.setItem('mav_requested_queue', JSON.stringify(requestedQueue));
           renderRequestQueue();
         }
@@ -599,6 +648,11 @@
       const target = requestedQueue.find(r => String(r.id) === String(itemId) || r.video_id === itemId);
       if (!target) return;
 
+      const currentDedication = getDedicationValue();
+      if (currentDedication && !target.dedication) {
+        target.dedication = currentDedication;
+      }
+
       target.votes = (target.votes || 1) + 1;
       sortAndSaveQueue();
       renderRequestQueue();
@@ -613,7 +667,6 @@
       }
     }
 
-    // فقط استودیو LIVE می‌تواند آهنگ را از صف روی استریم عمومی پخش کند
     function playRequestedTrack(itemId) {
       if (!isHostBroadcaster) {
         upvoteRequest(itemId);
@@ -694,7 +747,7 @@
               <h4 class="text-xs sm:text-sm font-bold text-white truncate">${item.title}</h4>
               <div class="flex flex-wrap items-center gap-2 mt-1">
                 <span class="text-[11px] bronze-text font-semibold">${etaText}</span>
-                ${item.dedication ? `<span class="text-[11px] text-violet-200 bg-violet-600/20 px-2 py-0.5 rounded-md">تقدیم به: ${item.dedication}</span>` : ''}
+                ${item.dedication ? `<span class="text-[11px] font-bold text-amber-200 bg-amber-500/15 border border-amber-400/30 px-2 py-0.5 rounded-md">💝 تقدیم به: ${item.dedication}</span>` : ''}
                 <span class="text-[11px] text-zinc-500">توسط ${item.requested_by || 'شنونده'}</span>
               </div>
             </div>
@@ -911,7 +964,6 @@
       if (isHostBroadcaster) {
         playIndex(index, true);
       } else {
-        // در حالت شنونده زنده، کلیک روی آهنگ آن را به صف درخواست و امتیازدهی می‌فرستد
         addToRequestQueue(playlist[index], true);
       }
     }
@@ -1019,6 +1071,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       updateHostUI();
+      updateDedicationPreview();
       renderRequestQueue();
       syncQueueFromCloud();
       subscribeRealtimeUpdates();
