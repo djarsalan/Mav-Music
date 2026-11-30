@@ -21,6 +21,17 @@
       color: #f4f4f5;
       min-height: 100vh;
     }
+    button,
+    [role="button"],
+    .queue-btn {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
     .glass {
       background: rgba(17, 17, 22, 0.72);
       backdrop-filter: blur(18px);
@@ -162,7 +173,7 @@
     <section class="glass rounded-3xl p-4 sm:p-5 space-y-3.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h3 class="text-xs sm:text-sm font-bold text-white">ژانرهای موسیقی (انتخاب و افزودن به صف)</h3>
-        
+
         <div class="flex items-center gap-1 bg-black/40 p-1 rounded-xl border border-white/10">
           <button onclick="filterGenreGroup('all', this)" class="group-tab tab-active text-[11px] font-bold px-2.5 py-1 rounded-lg border border-transparent transition cursor-pointer">همه</button>
           <button onclick="filterGenreGroup('ir', this)" class="group-tab text-zinc-400 hover:text-white text-[11px] font-bold px-2.5 py-1 rounded-lg border border-transparent transition cursor-pointer">ایرانی</button>
@@ -392,6 +403,8 @@
     let lastSyncedVideoId = '';
     let lastSyncedStartedAt = '';
     let lastSyncedTitle = '';
+    let isQueuingAction = false;
+    const pendingQueueIds = new Set();
 
     function decodeHtmlText(raw) {
       if (!raw) return '';
@@ -650,51 +663,73 @@
       } catch (_) {}
     }
 
-    async function addToRequestQueue(track, autoSwitch = false) {
-      const requesterName = currentUser?.user_metadata?.full_name || currentUser?.email?.split('@')[0] || 'شنونده';
-      const dedication = getDedicationValue();
-      const existing = requestedQueue.find(r => r.video_id === track.videoId);
+    async function addToRequestQueue(track, autoSwitch = false, btnEl = null) {
+      if (!track || !track.videoId) return;
+      if (isQueuingAction || pendingQueueIds.has(track.videoId)) return;
 
-      if (existing) {
-        if (dedication) existing.dedication = dedication;
-        await upvoteRequest(existing.id || existing.video_id);
+      isQueuingAction = true;
+      pendingQueueIds.add(track.videoId);
+
+      const oldLabel = btnEl ? btnEl.textContent : '+ صف';
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = '...';
+      }
+
+      try {
+        const requesterName = currentUser?.user_metadata?.full_name || currentUser?.email?.split('@')[0] || 'شنونده';
+        const dedication = getDedicationValue();
+        const existing = requestedQueue.find(r => r.video_id === track.videoId);
+
+        if (existing) {
+          if (dedication) existing.dedication = dedication;
+          await upvoteRequest(existing.id || existing.video_id);
+        } else {
+          const newItem = {
+            id: 'req_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            video_id: track.videoId,
+            title: decodeHtmlText(track.title),
+            channel: decodeHtmlText(track.channel),
+            thumb: track.thumb,
+            votes: 1,
+            requested_by: requesterName,
+            dedication: dedication,
+            duration_sec: 210,
+            created_at: new Date().toISOString()
+          };
+
+          requestedQueue.push(newItem);
+          sortAndSaveQueue();
+          renderRequestQueue();
+
+          if (dbEnabled) {
+            try {
+              await supabaseClient.from('radio_queue').insert([{
+                video_id: newItem.video_id,
+                title: newItem.title,
+                channel: newItem.channel,
+                thumb: newItem.thumb,
+                votes: newItem.votes,
+                requested_by: newItem.requested_by,
+                duration_sec: newItem.duration_sec
+              }]);
+              await syncQueueFromCloud();
+            } catch (_) {}
+          }
+        }
+
+        if (btnEl) btnEl.textContent = '✓';
         if (autoSwitch) switchViewTab('requests');
-        return;
+      } finally {
+        setTimeout(() => {
+          pendingQueueIds.delete(track.videoId);
+          isQueuingAction = false;
+          if (btnEl && document.body.contains(btnEl)) {
+            btnEl.disabled = false;
+            btnEl.textContent = oldLabel || '+ صف';
+          }
+        }, 450);
       }
-
-      const newItem = {
-        id: 'req_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        video_id: track.videoId,
-        title: decodeHtmlText(track.title),
-        channel: decodeHtmlText(track.channel),
-        thumb: track.thumb,
-        votes: 1,
-        requested_by: requesterName,
-        dedication: dedication,
-        duration_sec: 210,
-        created_at: new Date().toISOString()
-      };
-
-      requestedQueue.push(newItem);
-      sortAndSaveQueue();
-      renderRequestQueue();
-
-      if (dbEnabled) {
-        try {
-          await supabaseClient.from('radio_queue').insert([{
-            video_id: newItem.video_id,
-            title: newItem.title,
-            channel: newItem.channel,
-            thumb: newItem.thumb,
-            votes: newItem.votes,
-            requested_by: newItem.requested_by,
-            duration_sec: newItem.duration_sec
-          }]);
-          await syncQueueFromCloud();
-        } catch (_) {}
-      }
-
-      if (autoSwitch) switchViewTab('requests');
     }
 
     async function upvoteRequest(itemId) {
@@ -1005,7 +1040,7 @@
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="event.stopPropagation(); addToRequestQueue(playlist[${index}], true)" class="text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/25 bronze-text border bronze-border px-2.5 py-1.5 rounded-xl transition cursor-pointer">
+            <button onclick="event.stopPropagation(); addToRequestQueue(playlist[${index}], true, this)" class="queue-btn text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/25 bronze-text border bronze-border px-2.5 py-1.5 rounded-xl transition cursor-pointer">
               + صف
             </button>
             ${isHostBroadcaster ? `<button onclick="event.stopPropagation(); playIndex(${index}, true)" class="w-8 h-8 rounded-full bg-violet-600/25 text-violet-200 flex items-center justify-center text-xs cursor-pointer">▶</button>` : ''}
