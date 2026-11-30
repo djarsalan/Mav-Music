@@ -405,6 +405,8 @@
     let lastSyncedTitle = '';
     let isQueuingAction = false;
     const pendingQueueIds = new Set();
+    let genreCache = {};
+    let activeSearchController = null;
 
     function decodeHtmlText(raw) {
       if (!raw) return '';
@@ -918,17 +920,35 @@
     }
 
     async function loadMoreEndlessTracks(resetList = false, autoStartFirst = false) {
-      if (isLoadingMore) return;
+      if (activeSearchController) {
+        activeSearchController.abort();
+      }
+      const controller = new AbortController();
+      activeSearchController = controller;
       isLoadingMore = true;
 
       const btn = document.getElementById('search-btn');
+      const countEl = document.getElementById('queue-count');
+      const cacheKey = customSearchMode ? `search:${customSearchQuery}` : `genre:${activeGenreKey}`;
+
       if (resetList) {
-        btn.textContent = 'جستجو...';
+        if (btn) btn.textContent = 'جستجو...';
+        if (countEl) countEl.textContent = 'در حال دریافت لیست...';
         playlist = [];
         seenVideoIds.clear();
         currentIndex = 0;
         nextPageToken = '';
         queryRotationIndex = 0;
+
+        if (!customSearchMode && Array.isArray(genreCache[cacheKey]) && genreCache[cacheKey].length > 0) {
+          playlist = genreCache[cacheKey].slice();
+          playlist.forEach((t) => seenVideoIds.add(t.videoId));
+          renderList();
+          if (btn) btn.textContent = 'جستجو';
+          isLoadingMore = false;
+          activeSearchController = null;
+          return;
+        }
       }
 
       try {
@@ -938,10 +958,19 @@
           url += `&pageToken=${nextPageToken}`;
         }
 
-        const res = await fetch(url);
+        const res = await fetch(url, { signal: controller.signal });
         const data = await res.json();
 
-        if (data.error) return;
+        if (data.error) {
+          console.warn('YouTube API error:', data.error);
+          if (countEl) {
+            countEl.textContent = data.error.code === 403
+              ? 'محدودیت سهمیه یوتیوب (Quota)'
+              : 'خطا در دریافت لیست از یوتیوب';
+          }
+          renderList();
+          return;
+        }
 
         if (data.nextPageToken) {
           nextPageToken = data.nextPageToken;
@@ -951,30 +980,41 @@
         }
 
         const freshTracks = [];
-        for (const item of (data.items || [])) {
-          const vid = item.id.videoId;
+        for (const item of data.items || []) {
+          const vid = item.id?.videoId;
           if (vid && !seenVideoIds.has(vid)) {
             seenVideoIds.add(vid);
             freshTracks.push({
               videoId: vid,
-              title: decodeHtmlText(item.snippet.title),
-              channel: decodeHtmlText(item.snippet.channelTitle),
-              thumb: item.snippet.thumbnails.medium.url
+              title: decodeHtmlText(item.snippet?.title),
+              channel: decodeHtmlText(item.snippet?.channelTitle),
+              thumb: item.snippet?.thumbnails?.medium?.url || `https://i.ytimg.com/vi/${vid}/mqdefault.jpg`
             });
           }
         }
 
         playlist = playlist.concat(freshTracks);
+        if (!customSearchMode && playlist.length > 0) {
+          genreCache[cacheKey] = playlist.slice();
+        }
+
         renderList();
 
         if (autoStartFirst && playlist.length > 0 && isHostBroadcaster) {
           playIndex(0, false);
         }
       } catch (err) {
-        console.error(err);
+        if (err?.name === 'AbortError') return;
+        console.error('Load tracks error:', err);
+        if (countEl && playlist.length === 0) {
+          countEl.textContent = 'عدم دریافت لیست؛ دوباره بزنید';
+        }
       } finally {
-        btn.textContent = 'جستجو';
-        isLoadingMore = false;
+        if (activeSearchController === controller) {
+          activeSearchController = null;
+          isLoadingMore = false;
+          if (btn) btn.textContent = 'جستجو';
+        }
       }
     }
 
@@ -1024,7 +1064,10 @@
 
     function renderList() {
       const container = document.getElementById('track-list');
-      document.getElementById('queue-count').textContent = `${playlist.length} ترک آماده`;
+      const countEl = document.getElementById('queue-count');
+      if (countEl && !countEl.textContent.includes('محدودیت') && !countEl.textContent.includes('خطا') && !countEl.textContent.includes('عدم دریافت')) {
+        countEl.textContent = `${playlist.length} ترک آماده`;
+      }
       container.innerHTML = '';
 
       playlist.forEach((item, index) => {
