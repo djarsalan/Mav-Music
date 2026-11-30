@@ -386,13 +386,15 @@
     }
 
     async function broadcastLiveState(track, dedication = '', playing = true) {
-      if (!isHostBroadcaster || !track) return;
+      if (!track) return;
+      const vid = track.videoId || track.video_id;
+      if (!vid || vid === 'jfKfPfyJRdk') return;
       try {
         await supabaseClient
           .from('radio_live_state')
           .upsert({
             id: 1,
-            video_id: track.videoId || track.video_id,
+            video_id: vid,
             title: track.title,
             channel: track.channel,
             dedication: dedication || '',
@@ -412,7 +414,13 @@
           .eq('id', 1)
           .single();
 
-        if (error || !data || !data.video_id) return;
+        // اگر رکورد زنده موجود نباشد یا ویدیوی قدیمی خراب باشد، از آهنگ اول لیست استفاده کن
+        if (error || !data || !data.video_id || data.video_id === 'jfKfPfyJRdk') {
+          if (playlist.length > 0 && !lastSyncedVideoId) {
+            playIndex(0, false);
+          }
+          return;
+        }
 
         document.getElementById('now-playing-title').innerHTML = data.title;
         document.getElementById('now-playing-channel').textContent = `${data.channel} • پخش زنده استودیو کلاب‌هاوس`;
@@ -427,7 +435,7 @@
           iframe.onload = () => {
             iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*');
           };
-          isPlaying = data.is_playing;
+          isPlaying = data.is_playing !== false;
           document.getElementById('play-pause-btn').textContent = isPlaying ? '❚❚' : '▶';
         }
       } catch (_) {}
@@ -589,6 +597,7 @@
       requestedQueue.splice(idx, 1);
       sortAndSaveQueue();
 
+      lastSyncedVideoId = item.video_id;
       const iframe = document.getElementById('yt-iframe');
       iframe.src = `https://www.youtube.com/embed/${item.video_id}?autoplay=1&enablejsapi=1&rel=0&playsinline=1&origin=${encodeURIComponent(window.location.origin)}`;
       iframe.onload = () => {
@@ -601,6 +610,7 @@
       isPlaying = true;
       document.getElementById('play-pause-btn').textContent = '❚❚';
 
+      // اگر کاربر در حالت استودیو زنده باشد، این پخش را به عنوان پخش زنده همگانی ثبت می‌کند
       if (isHostBroadcaster) {
         broadcastLiveState(item, item.dedication || '', true);
       }
@@ -788,7 +798,7 @@
         playlist = playlist.concat(freshTracks);
         renderList();
 
-        if (autoStartFirst && playlist.length > 0) {
+        if (autoStartFirst && playlist.length > 0 && !lastSyncedVideoId) {
           playIndex(0, false);
         }
       } catch (err) {
@@ -878,6 +888,7 @@
       currentIndex = index;
       const track = playlist[index];
       const dedicationText = useDedication ? getDedicationValue() : '';
+      lastSyncedVideoId = track.videoId;
       const iframe = document.getElementById('yt-iframe');
 
       iframe.src = `https://www.youtube.com/embed/${track.videoId}?autoplay=1&enablejsapi=1&rel=0&playsinline=1&origin=${encodeURIComponent(window.location.origin)}`;
@@ -979,6 +990,12 @@
       syncQueueFromCloud();
       subscribeRealtimeUpdates();
       loadMoreEndlessTracks(true, true);
+
+      setTimeout(() => {
+        if (!isHostBroadcaster) {
+          syncWithStudioLive(false);
+        }
+      }, 1500);
 
       setInterval(() => {
         syncQueueFromCloud();
