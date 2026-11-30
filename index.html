@@ -384,6 +384,9 @@
       intl_oriental: ['Arabic Turkish Instrumental Chill Lounge Mix', 'Oriental Deep House Oud Ney Mix']
     };
 
+    const BRAND_PAGE_TITLE = 'رادیو مجازی امّا واقعی | پخش زنده و ۲۴ ساعته';
+    document.title = BRAND_PAGE_TITLE;
+
     let currentUser = null;
     let isHostBroadcaster = localStorage.getItem('mav_is_host') === 'true';
     let lastSyncedVideoId = '';
@@ -407,7 +410,7 @@
       if (titleEl) titleEl.textContent = cleanTitle;
       if (channelEl) channelEl.textContent = cleanChannel;
       if (footerEl) footerEl.textContent = cleanTitle;
-      document.title = `${cleanTitle} | رادیو مجازی امّا واقعی`;
+      document.title = BRAND_PAGE_TITLE;
       applyNowPlayingDedication(dedicationText);
     }
 
