@@ -390,12 +390,24 @@
     let lastSyncedStartedAt = '';
     let lastSyncedTitle = '';
 
-    function applyNowPlayingTrack(titleText, channelText, dedicationText = '') {
-      const cleanTitle = (titleText || '').trim() || 'موزیک در حال پخش';
-      const cleanChannel = (channelText || '').trim() || 'رادیو مجازی امّا واقعی';
-      document.getElementById('now-playing-title').textContent = cleanTitle;
-      document.getElementById('now-playing-channel').textContent = cleanChannel;
-      document.getElementById('footer-title').textContent = cleanTitle;
+    function decodeHtmlText(raw) {
+      if (!raw) return '';
+      const txt = document.createElement('textarea');
+      txt.innerHTML = String(raw);
+      return txt.value.trim();
+    }
+
+    function setActiveTrackUI(titleText, channelText, dedicationText = '') {
+      const cleanTitle = decodeHtmlText(titleText) || 'موزیک در حال پخش';
+      const cleanChannel = decodeHtmlText(channelText) || 'رادیو مجازی امّا واقعی';
+      const titleEl = document.getElementById('now-playing-title');
+      const channelEl = document.getElementById('now-playing-channel');
+      const footerEl = document.getElementById('footer-title');
+
+      if (titleEl) titleEl.textContent = cleanTitle;
+      if (channelEl) channelEl.textContent = cleanChannel;
+      if (footerEl) footerEl.textContent = cleanTitle;
+      document.title = `${cleanTitle} | رادیو مجازی امّا واقعی`;
       applyNowPlayingDedication(dedicationText);
     }
 
@@ -443,24 +455,39 @@
     async function broadcastLiveState(track, dedication = '', playing = true) {
       if (!isHostBroadcaster || !track) return;
       const vid = track.videoId || track.video_id;
+      const cleanTitle = decodeHtmlText(track.title);
+      const cleanChannel = decodeHtmlText(track.channel);
       if (!vid || vid === 'jfKfPfyJRdk') return;
       const nowIso = new Date().toISOString();
+      lastSyncedVideoId = vid;
+      lastSyncedStartedAt = nowIso;
+      lastSyncedTitle = cleanTitle;
+
       try {
-        await supabaseClient
+        const { error } = await supabaseClient
           .from('radio_live_state')
           .upsert({
             id: 1,
             video_id: vid,
-            title: track.title,
-            channel: track.channel,
+            title: cleanTitle,
+            channel: cleanChannel,
             dedication: dedication || '',
             is_playing: playing,
             started_at: nowIso,
             updated_at: nowIso
           });
-        lastSyncedVideoId = vid;
-        lastSyncedStartedAt = nowIso;
-        lastSyncedTitle = track.title || '';
+
+        if (error) {
+          await supabaseClient
+            .from('radio_live_state')
+            .upsert({
+              id: 1,
+              video_id: vid,
+              title: cleanTitle,
+              channel: cleanChannel,
+              updated_at: nowIso
+            });
+        }
       } catch (_) {}
     }
 
@@ -477,21 +504,24 @@
           if (playlist.length > 0 && !lastSyncedVideoId) {
             const track = playlist[0];
             lastSyncedVideoId = track.videoId;
-            lastSyncedTitle = track.title || '';
+            lastSyncedTitle = decodeHtmlText(track.title);
             const iframe = document.getElementById('yt-iframe');
             iframe.src = `https://www.youtube.com/embed/${track.videoId}?autoplay=1&enablejsapi=1&rel=0&playsinline=1&origin=${encodeURIComponent(window.location.origin)}`;
-            applyNowPlayingTrack(track.title, track.channel, '');
+            setActiveTrackUI(track.title, track.channel, '');
           }
           return;
         }
 
-        const trackTitle = (data.title && data.title.trim() && data.title !== 'رادیو مجازی امّا واقعی • پخش زنده')
-          ? data.title
-          : (lastSyncedTitle || 'موزیک در حال پخش');
+        const remoteTitle = decodeHtmlText(data.title);
+        const isGenericTitle = !remoteTitle || remoteTitle === 'رادیو مجازی امّا واقعی • پخش زنده' || remoteTitle === 'رادیو مجازی امّا واقعی';
+        const matchedTrack = playlist.find(t => t.videoId === data.video_id);
+        const trackTitle = !isGenericTitle
+          ? remoteTitle
+          : (matchedTrack ? decodeHtmlText(matchedTrack.title) : (lastSyncedTitle || 'موزیک در حال پخش'));
 
-        applyNowPlayingTrack(
+        setActiveTrackUI(
           trackTitle,
-          `${data.channel || 'رادیو مجازی امّا واقعی'} • پخش زنده استودیو کلاب‌هاوس`,
+          `${decodeHtmlText(data.channel) || (matchedTrack ? decodeHtmlText(matchedTrack.channel) : 'رادیو مجازی امّا واقعی')} • پخش زنده استودیو کلاب‌هاوس`,
           data.dedication || ''
         );
 
@@ -607,6 +637,8 @@
           const localMap = new Map(requestedQueue.map(x => [x.video_id, x.dedication || '']));
           requestedQueue = data.map(row => ({
             ...row,
+            title: decodeHtmlText(row.title),
+            channel: decodeHtmlText(row.channel),
             dedication: row.dedication || localMap.get(row.video_id) || ''
           }));
           localStorage.setItem('mav_requested_queue', JSON.stringify(requestedQueue));
@@ -630,8 +662,8 @@
       const newItem = {
         id: 'req_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         video_id: track.videoId,
-        title: track.title,
-        channel: track.channel,
+        title: decodeHtmlText(track.title),
+        channel: decodeHtmlText(track.channel),
         thumb: track.thumb,
         votes: 1,
         requested_by: requesterName,
@@ -698,22 +730,23 @@
       requestedQueue.splice(idx, 1);
       sortAndSaveQueue();
 
+      const cleanTitle = decodeHtmlText(item.title);
       lastSyncedVideoId = item.video_id;
-      lastSyncedTitle = item.title || '';
+      lastSyncedTitle = cleanTitle;
       const iframe = document.getElementById('yt-iframe');
       iframe.src = `https://www.youtube.com/embed/${item.video_id}?autoplay=1&enablejsapi=1&rel=0&playsinline=1&origin=${encodeURIComponent(window.location.origin)}`;
       iframe.onload = () => {
         iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*');
       };
-      applyNowPlayingTrack(
-        item.title,
-        `${item.channel} • توسط ${item.requested_by || 'شنونده'}`,
+      setActiveTrackUI(
+        cleanTitle,
+        `${decodeHtmlText(item.channel)} • توسط ${item.requested_by || 'شنونده'}`,
         item.dedication || ''
       );
       isPlaying = true;
       document.getElementById('play-pause-btn').textContent = '❚❚';
 
-      broadcastLiveState(item, item.dedication || '', true);
+      broadcastLiveState({ ...item, title: cleanTitle }, item.dedication || '', true);
 
       if (dbEnabled && item.id && !String(item.id).startsWith('req_')) {
         supabaseClient.from('radio_queue').delete().eq('id', item.id).then(() => {});
@@ -764,7 +797,7 @@
             </span>
             <img src="${item.thumb || 'https://i.ytimg.com/vi/' + item.video_id + '/mqdefault.jpg'}" class="w-16 h-12 rounded-xl object-cover shrink-0" />
             <div class="min-w-0">
-              <h4 class="text-xs sm:text-sm font-bold text-white truncate">${item.title}</h4>
+              <h4 class="text-xs sm:text-sm font-bold text-white truncate">${decodeHtmlText(item.title)}</h4>
               <div class="flex flex-wrap items-center gap-2 mt-1">
                 <span class="text-[11px] bronze-text font-semibold">${etaText}</span>
                 ${item.dedication ? `<span class="text-[11px] font-bold text-amber-200 bg-amber-500/15 border border-amber-400/30 px-2 py-0.5 rounded-md">💝 تقدیم به: ${item.dedication}</span>` : ''}
@@ -886,8 +919,8 @@
             seenVideoIds.add(vid);
             freshTracks.push({
               videoId: vid,
-              title: item.snippet.title,
-              channel: item.snippet.channelTitle,
+              title: decodeHtmlText(item.snippet.title),
+              channel: decodeHtmlText(item.snippet.channelTitle),
               thumb: item.snippet.thumbnails.medium.url
             });
           }
@@ -964,8 +997,8 @@
             <span class="text-[11px] font-bold text-zinc-500 w-5 text-center shrink-0">${index + 1}</span>
             <img src="${item.thumb}" class="w-16 h-12 rounded-xl object-cover shrink-0" />
             <div class="min-w-0">
-              <h4 class="text-xs sm:text-sm font-bold text-white truncate">${item.title}</h4>
-              <p class="text-[11px] text-zinc-400 mt-0.5 truncate">${item.channel}</p>
+              <h4 class="text-xs sm:text-sm font-bold text-white truncate">${decodeHtmlText(item.title)}</h4>
+              <p class="text-[11px] text-zinc-400 mt-0.5 truncate">${decodeHtmlText(item.channel)}</p>
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
@@ -992,9 +1025,11 @@
       if (!isHostBroadcaster || playlist.length === 0) return;
       currentIndex = index;
       const track = playlist[index];
+      const cleanTitle = decodeHtmlText(track.title);
+      const cleanChannel = decodeHtmlText(track.channel);
       const dedicationText = useDedication ? getDedicationValue() : '';
       lastSyncedVideoId = track.videoId;
-      lastSyncedTitle = track.title || '';
+      lastSyncedTitle = cleanTitle;
       const iframe = document.getElementById('yt-iframe');
 
       iframe.src = `https://www.youtube.com/embed/${track.videoId}?autoplay=1&enablejsapi=1&rel=0&playsinline=1&origin=${encodeURIComponent(window.location.origin)}`;
@@ -1003,12 +1038,12 @@
         iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*');
       };
 
-      applyNowPlayingTrack(track.title, track.channel, dedicationText);
+      setActiveTrackUI(cleanTitle, cleanChannel, dedicationText);
       isPlaying = true;
       document.getElementById('play-pause-btn').textContent = '❚❚';
       renderList();
 
-      broadcastLiveState(track, dedicationText, true);
+      broadcastLiveState({ ...track, title: cleanTitle, channel: cleanChannel }, dedicationText, true);
 
       if (isInfiniteMode && (playlist.length - currentIndex) <= 6) {
         loadMoreEndlessTracks(false, false);
