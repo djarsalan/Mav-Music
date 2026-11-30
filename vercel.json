@@ -1,1 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/live", "destination": "/api/live" },
+    { "source": "/share", "destination": "/api/live" }
+  ]
+}
 
