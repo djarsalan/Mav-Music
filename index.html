@@ -74,9 +74,10 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button id="radio-mode-btn" onclick="toggleRadioMode()" class="hidden sm:flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 text-emerald-300 transition cursor-pointer">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-          <span>پخش بی‌نهایت: روشن</span>
+        <!-- Host Studio Toggle -->
+        <button id="host-mode-btn" onclick="toggleHostBroadcastMode()" class="flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border border-zinc-600 bg-zinc-800/80 text-zinc-300 transition cursor-pointer">
+          <span id="host-dot" class="w-2 h-2 rounded-full bg-zinc-400"></span>
+          <span id="host-label">شنونده زنده</span>
         </button>
 
         <button id="login-btn" onclick="signInWithGoogle()" class="flex items-center gap-2 bg-white text-zinc-950 hover:bg-zinc-200 transition px-3.5 py-2 rounded-xl text-xs font-bold shadow-md cursor-pointer">
@@ -99,9 +100,9 @@
     <section class="glass bronze-border rounded-3xl p-5 sm:p-7 relative overflow-hidden">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
         <div class="space-y-2 text-center md:text-right">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border bronze-border bronze-text text-[11px] font-bold">
-            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-            <span>پخش زنده • بدون تکرار</span>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/35 text-rose-300 text-[11px] font-bold">
+            <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+            <span>پخش زنده همگام با اتاق کلاب‌هاوس</span>
           </div>
           <h2 class="text-xl sm:text-3xl font-black text-white tracking-tight">
             به رادیو مجازی امّا واقعی خوش آمدید
@@ -127,8 +128,45 @@
             class="w-full bg-zinc-900/90 border border-white/10 focus:border-amber-400/60 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none transition"
           />
           <p id="dedication-preview" class="text-[11px] text-zinc-400 truncate min-h-[16px]">
-            با هر انتخاب، پیغام تقدیم همراه موزیک ثبت می‌شود
+            با افزودن به صف، پیغام تقدیم ثبت می‌شود
           </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Live Player Box (Moved High Up So Visitors Immediately See What's Live) -->
+    <section class="glass bronze-border rounded-3xl p-4 flex flex-col sm:flex-row items-center gap-4">
+      <div class="w-full sm:w-72 aspect-video rounded-2xl overflow-hidden bg-black border border-white/10 shrink-0 relative">
+        <iframe
+          id="yt-iframe"
+          class="w-full h-full"
+          src=""
+          title="رادیو مجازی امّا واقعی"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen>
+        </iframe>
+      </div>
+      <div class="space-y-2 text-center sm:text-right flex-1 w-full min-w-0">
+        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+          <span id="live-status-pill" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-rose-200 bg-rose-600/25 border border-rose-400/40 px-2.5 py-1 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span>
+            <span>در حال پخش زنده روی استریم</span>
+          </span>
+          <span id="now-playing-dedication" class="hidden text-[11px] font-bold text-violet-200 bg-violet-600/25 border border-violet-400/30 px-2.5 py-1 rounded-full"></span>
+        </div>
+        <h3 id="now-playing-title" class="text-base sm:text-lg font-bold text-white leading-snug">در حال اتصال به پخش زنده استودیو...</h3>
+        <p id="now-playing-channel" class="text-xs text-zinc-400">همگام‌سازی خودکار با کلاب‌هاوس</p>
+        <div class="pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-2">
+          <button onclick="syncWithStudioLive(true)" class="text-xs bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/30 px-3.5 py-1.5 rounded-xl transition cursor-pointer">
+            همگام‌سازی با پخش زنده 🔄
+          </button>
+          <button onclick="nextTrack()" class="text-xs bg-white/10 hover:bg-white/20 text-white px-3.5 py-1.5 rounded-xl transition cursor-pointer">
+            آهنگ بعدی ⏭
+          </button>
+          <button onclick="switchViewTab('requests')" class="text-xs bg-amber-500/15 hover:bg-amber-500/25 bronze-text border bronze-border px-3.5 py-1.5 rounded-xl transition cursor-pointer">
+            صف و امتیازدهی
+          </button>
         </div>
       </div>
     </section>
@@ -146,7 +184,6 @@
       </div>
 
       <div id="category-bar" class="flex flex-wrap gap-2">
-        <!-- Iranian Genres First -->
         <button data-group="ir" data-genre="ir_remix" onclick="selectGenre(this)" class="cat-btn cat-active glass text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">ریمیکس و دیپ هاوس ایرانی</button>
         <button data-group="ir" data-genre="ir_pop" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">پاپ جدید ایرانی</button>
         <button data-group="ir" data-genre="ir_old" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">قدیمی و اصیل</button>
@@ -159,7 +196,6 @@
         <button data-group="ir" data-genre="ir_folk" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">محلی و فولکلور (کردی، لری، شمالی)</button>
         <button data-group="ir" data-genre="ir_rock" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">راک و تلفیقی ایرانی</button>
 
-        <!-- International Genres -->
         <button data-group="intl" data-genre="intl_ambient" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">آرامش‌بخش و مدیتیشن (خارجی)</button>
         <button data-group="intl" data-genre="intl_house" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">دیپ هاوس و کلاب (خارجی)</button>
         <button data-group="intl" data-genre="intl_lofi" onclick="selectGenre(this)" class="cat-btn glass text-zinc-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">Lofi & Chill</button>
@@ -173,42 +209,11 @@
     <!-- Search Box -->
     <section class="glass rounded-3xl p-4 sm:p-5">
       <form onsubmit="searchYouTube(event)" class="flex gap-2">
-        <input id="yt-search-input" type="text" placeholder="جستجوی نام آهنگ، خواننده یا سبک..." class="w-full bg-zinc-900/80 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white placeholder-zinc-400 focus:outline-none focus:border-amber-400/60" required />
+        <input id="yt-search-input" type="text" placeholder="جستجوی نام آهنگ، خواننده یا سبک برای افزودن به صف..." class="w-full bg-zinc-900/80 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white placeholder-zinc-400 focus:outline-none focus:border-amber-400/60" required />
         <button type="submit" id="search-btn" class="bg-gradient-to-l from-violet-600 to-indigo-600 hover:opacity-95 text-white font-bold text-sm px-6 py-3 rounded-2xl shadow-lg shadow-violet-900/30 transition shrink-0 cursor-pointer">
           جستجو
         </button>
       </form>
-    </section>
-
-    <!-- Active Player Box -->
-    <section class="glass rounded-3xl p-4 flex flex-col sm:flex-row items-center gap-4">
-      <div class="w-full sm:w-72 aspect-video rounded-2xl overflow-hidden bg-black border border-white/10 shrink-0 relative">
-        <iframe
-          id="yt-iframe"
-          class="w-full h-full"
-          src=""
-          title="رادیو مجازی امّا واقعی"
-          frameborder="0"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowfullscreen>
-        </iframe>
-      </div>
-      <div class="space-y-2 text-center sm:text-right flex-1 w-full min-w-0">
-        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-          <span class="text-[11px] font-bold bronze-text bg-amber-500/10 border bronze-border px-2.5 py-1 rounded-full">در حال پخش زنده</span>
-          <span id="now-playing-dedication" class="hidden text-[11px] font-bold text-violet-200 bg-violet-600/25 border border-violet-400/30 px-2.5 py-1 rounded-full"></span>
-        </div>
-        <h3 id="now-playing-title" class="text-base sm:text-lg font-bold text-white leading-snug">در حال اتصال به بانک موسیقی...</h3>
-        <p id="now-playing-channel" class="text-xs text-zinc-400">رادیو مجازی امّا واقعی • پخش پیوسته</p>
-        <div class="pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-2">
-          <button onclick="nextTrack()" class="text-xs bg-white/10 hover:bg-white/20 text-white px-3.5 py-1.5 rounded-xl transition cursor-pointer">
-            آهنگ بعدی ⏭
-          </button>
-          <button onclick="switchViewTab('requests')" class="text-xs bg-amber-500/15 hover:bg-amber-500/25 bronze-text border bronze-border px-3.5 py-1.5 rounded-xl transition cursor-pointer">
-            صف و امتیازدهی
-          </button>
-        </div>
-      </div>
     </section>
 
     <!-- Queue & Requests Section -->
@@ -258,7 +263,6 @@
   </footer>
 
   <script>
-    // ساخت لوگوی اختصاصی برنزی/بنفش مطابق طرح درخواستی در Canvas بدون نیاز به فایل خارجی
     (function renderCustomLogo() {
       const canvas = document.createElement('canvas');
       canvas.width = 160;
@@ -277,11 +281,9 @@
       goldGrad.addColorStop(1, '#7c4d25');
 
       ctx.strokeStyle = goldGrad;
-      ctx.fillStyle = goldGrad;
       ctx.lineWidth = 5;
       ctx.lineJoin = 'round';
 
-      // حرف M چپ
       ctx.beginPath();
       ctx.moveTo(22, 128);
       ctx.lineTo(22, 42);
@@ -289,14 +291,12 @@
       ctx.lineTo(80, 42);
       ctx.stroke();
 
-      // حرف V مرکزی
       ctx.beginPath();
       ctx.moveTo(42, 34);
       ctx.lineTo(80, 118);
       ctx.lineTo(118, 34);
       ctx.stroke();
 
-      // حرف M راست
       ctx.beginPath();
       ctx.moveTo(80, 42);
       ctx.lineTo(106, 92);
@@ -304,7 +304,6 @@
       ctx.lineTo(138, 128);
       ctx.stroke();
 
-      // نگین یاقوتی بنفش در مرکز
       const gemGrad = ctx.createRadialGradient(80, 82, 2, 80, 84, 18);
       gemGrad.addColorStop(0, '#e9d5ff');
       gemGrad.addColorStop(0.55, '#7e22ce');
@@ -333,135 +332,103 @@
     const YOUTUBE_API_KEY = 'AIzaSyCiFnzs_DtVaHLWxHNKY2SlmL3AMG9-5IQ';
 
     const GENRE_QUERIES = {
-      ir_remix: [
-        'Persian Deep House Remix Mix',
-        'رادیو جوان ریمیکس دیپ هاوس ایرانی',
-        'Persian Club Remix DJ Mix',
-        'ریمیکس جدید ایرانی بیکلام و باکلام',
-        'Persian Chill House Remix'
-      ],
-      ir_pop: [
-        'گلچین آهنگ های جدید ایرانی',
-        'New Persian Pop Songs Hit Mix',
-        'بهترین آهنگ های پاپ ایرانی جدید',
-        'آهنگ های پرطرفدار ایرانی جدید',
-        'Persian Top Hits Playlist'
-      ],
-      ir_old: [
-        'گلچین آهنگ های قدیمی ایرانی اصیل',
-        'Old Persian Classic Songs Hayedeh Mahasti',
-        'ترانه های ماندگار قدیمی ایرانی',
-        'آهنگ های قدیمی کوچه بازاری و اصیل',
-        'Golden Era Persian Music'
-      ],
-      ir_nostalgia: [
-        'گلچین آهنگ های نوستالژی و خاطره انگیز ایرانی',
-        'Persian Nostalgia Ebi Dariush Googoosh Siavash',
-        'آهنگ های خاطره انگیز دهه شصت و هفتاد',
-        'نوستالژی ایرانی معین ابی داریوش شادمهر',
-        'پلی لیست خاطره بازی آهنگ های قدیمی'
-      ],
-      ir_sad: [
-        'گلچین آهنگ های غمگین و احساسی ایرانی',
-        'Persian Sad Emotional Songs Mix',
-        'آهنگ های غمگین شبانه ایرانی',
-        'غمگین ترین آهنگ های پاپ ایرانی',
-        'Persian Melancholic Love Songs'
-      ],
-      ir_romantic: [
-        'گلچین آهنگ های عاشقانه و آرام ایرانی',
-        'Persian Romantic Love Songs Playlist',
-        'آهنگ های عاشقانه دونفره ایرانی',
-        'موزیک عاشقانه ملایم ایرانی',
-        'Best Persian Love Ballads'
-      ],
-      ir_sonati: [
-        'گلچین موسیقی سنتی ایرانی شجریان همایون',
-        'Persian Traditional Music Sonati Instrumental',
-        'آواز اصیل ایرانی تار و سه تار',
-        'تصنیف های ماندگار موسیقی سنتی ایران',
-        'Homayoun Shajarian Alireza Ghorbani Mix'
-      ],
-      ir_rap: [
-        'گلچین رپ فارسی جدید و قدیمی',
-        'Persian Rap Hip Hop Best Tracks',
-        'بهترین آهنگ های رپ و هیپ هاپ ایرانی',
-        'Persian Underground Rap Playlist',
-        'رپ فارسی احساسی و اجتماعی'
-      ],
-      ir_happy: [
-        'گلچین آهنگ های شاد و مجلسی ایرانی',
-        'Persian Happy Dance 6/8 Bandari Mix',
-        'آهنگ های شاد عروسی و مهمانی ایرانی',
-        'ریمیکس شاد بندری و شش و هشت',
-        'Persian Party Dance Hits'
-      ],
-      ir_folk: [
-        'گلچین آهنگ های محلی کردی لری شمالی آذری',
-        'Persian Folklore Kurdish Lori Gilaki Music',
-        'آهنگ های شاد محلی ایران',
-        'موزیک اصیل کردی و لری و مازندرانی',
-        'Iranian Folk Traditional Dance Music'
-      ],
-      ir_rock: [
-        'گلچین راک و تلفیقی ایرانی',
-        'Persian Rock Alternative Indie Music',
-        'بهترین گروه های راک ایرانی',
-        'موزیک تلفیقی و آلترناتیو فارسی',
-        'Iranian Rock Bands Playlist'
-      ],
-      intl_ambient: [
-        'Relaxing Ambient Night Meditation Music',
-        'Deep Space Ambient Sleep Chill Music',
-        'Peaceful Night Lounge Ambient Mix',
-        'Healing Frequencies Ambient Soundscape',
-        'Calm Night Atmosphere Music'
-      ],
-      intl_house: [
-        'Deep House Vocal Chill Club Mix',
-        'Melodic Deep House Sunset Mix',
-        'Organic House Lounge DJ Set',
-        'Tropical & Deep House Hits',
-        'Late Night Deep House Radio'
-      ],
-      intl_lofi: [
-        'Lofi Hip Hop Chill Beats Mix',
-        'Cozy Rain Lofi Chillhop Beats',
-        'Late Night Lofi Jazz Beats',
-        'Chill Study Relax Lofi Playlist',
-        'Dreamy Lofi Beats To Relax'
-      ],
-      intl_pop: [
-        'Global Pop Hits Top International Songs',
-        'Best English Pop Songs Playlist',
-        'Top Chart Pop Music Hits',
-        'International Radio Hits Mix',
-        'Modern Pop Vocal Hits'
-      ],
-      intl_inst: [
-        'Instrumental Piano Rain Violin Relaxing Music',
-        'Emotional Piano & Cello Instrumental',
-        'Acoustic Guitar & Piano Chill Mix',
-        'Cinematic Instrumental Relaxing Music',
-        'Soft Piano Night Melodies'
-      ],
-      intl_jazz: [
-        'Smooth Jazz & Blues Night Lounge',
-        'Classic Rock Legends Greatest Hits',
-        'Late Night Cafe Jazz Saxophone',
-        'Soft Rock & Blues Classics',
-        'Instrumental Jazz Bar Music'
-      ],
-      intl_oriental: [
-        'Arabic Turkish Instrumental Chill Lounge Mix',
-        'Oriental Deep House Oud Ney Mix',
-        'Turkish Melancholic Instrumental Music',
-        'Arabic Lounge Chillout Beats',
-        'Middle Eastern Ambient Chill'
-      ]
+      ir_remix: ['Persian Deep House Remix Mix', 'رادیو جوان ریمیکس دیپ هاوس ایرانی', 'Persian Club Remix DJ Mix'],
+      ir_pop: ['گلچین آهنگ های جدید ایرانی', 'New Persian Pop Songs Hit Mix', 'بهترین آهنگ های پاپ ایرانی جدید'],
+      ir_old: ['گلچین آهنگ های قدیمی ایرانی اصیل', 'Old Persian Classic Songs Hayedeh Mahasti', 'ترانه های ماندگار قدیمی ایرانی'],
+      ir_nostalgia: ['گلچین آهنگ های نوستالژی و خاطره انگیز ایرانی', 'Persian Nostalgia Ebi Dariush Googoosh Siavash', 'نوستالژی ایرانی معین ابی داریوش شادمهر'],
+      ir_sad: ['گلچین آهنگ های غمگین و احساسی ایرانی', 'Persian Sad Emotional Songs Mix', 'آهنگ های غمگین شبانه ایرانی'],
+      ir_romantic: ['گلچین آهنگ های عاشقانه و آرام ایرانی', 'Persian Romantic Love Songs Playlist', 'آهنگ های عاشقانه دونفره ایرانی'],
+      ir_sonati: ['گلچین موسیقی سنتی ایرانی شجریان همایون', 'Persian Traditional Music Sonati Instrumental', 'آواز اصیل ایرانی تار و سه تار'],
+      ir_rap: ['گلچین رپ فارسی جدید و قدیمی', 'Persian Rap Hip Hop Best Tracks', 'بهترین آهنگ های رپ و هیپ هاپ ایرانی'],
+      ir_happy: ['گلچین آهنگ های شاد و مجلسی ایرانی', 'Persian Happy Dance 6/8 Bandari Mix', 'ریمیکس شاد بندری و شش و هشت'],
+      ir_folk: ['گلچین آهنگ های محلی کردی لری شمالی آذری', 'Persian Folklore Kurdish Lori Gilaki Music', 'موزیک اصیل کردی و لری و مازندرانی'],
+      ir_rock: ['گلچین راک و تلفیقی ایرانی', 'Persian Rock Alternative Indie Music', 'بهترین گروه های راک ایرانی'],
+      intl_ambient: ['Relaxing Ambient Night Meditation Music', 'Deep Space Ambient Sleep Chill Music'],
+      intl_house: ['Deep House Vocal Chill Club Mix', 'Melodic Deep House Sunset Mix'],
+      intl_lofi: ['Lofi Hip Hop Chill Beats Mix', 'Cozy Rain Lofi Chillhop Beats'],
+      intl_pop: ['Global Pop Hits Top International Songs', 'Best English Pop Songs Playlist'],
+      intl_inst: ['Instrumental Piano Rain Violin Relaxing Music', 'Emotional Piano & Cello Instrumental'],
+      intl_jazz: ['Smooth Jazz & Blues Night Lounge', 'Classic Rock Legends Greatest Hits'],
+      intl_oriental: ['Arabic Turkish Instrumental Chill Lounge Mix', 'Oriental Deep House Oud Ney Mix']
     };
 
     let currentUser = null;
+    let isHostBroadcaster = localStorage.getItem('mav_is_host') === 'true';
+    let lastSyncedVideoId = '';
+
+    function updateHostUI() {
+      const btn = document.getElementById('host-mode-btn');
+      const dot = document.getElementById('host-dot');
+      const label = document.getElementById('host-label');
+      if (isHostBroadcaster) {
+        btn.className = 'flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border border-rose-500/50 bg-rose-600/20 text-rose-200 transition cursor-pointer';
+        dot.className = 'w-2 h-2 rounded-full bg-rose-500 animate-ping';
+        label.textContent = 'استودیو LIVE (فرستنده)';
+      } else {
+        btn.className = 'flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border border-zinc-600 bg-zinc-800/80 text-zinc-300 transition cursor-pointer';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        label.textContent = 'شنونده زنده';
+      }
+    }
+
+    function toggleHostBroadcastMode() {
+      isHostBroadcaster = !isHostBroadcaster;
+      localStorage.setItem('mav_is_host', String(isHostBroadcaster));
+      updateHostUI();
+      if (isHostBroadcaster && playlist[currentIndex]) {
+        broadcastLiveState(playlist[currentIndex], getDedicationValue(), true);
+      } else {
+        syncWithStudioLive(true);
+      }
+    }
+
+    async function broadcastLiveState(track, dedication = '', playing = true) {
+      if (!isHostBroadcaster || !track) return;
+      try {
+        await supabaseClient
+          .from('radio_live_state')
+          .upsert({
+            id: 1,
+            video_id: track.videoId || track.video_id,
+            title: track.title,
+            channel: track.channel,
+            dedication: dedication || '',
+            is_playing: playing,
+            started_at: new Date().toISOString(),
+            updated_at: new Date().toISOString()
+          });
+      } catch (_) {}
+    }
+
+    async function syncWithStudioLive(forceReload = false) {
+      if (isHostBroadcaster && !forceReload) return;
+      try {
+        const { data, error } = await supabaseClient
+          .from('radio_live_state')
+          .select('*')
+          .eq('id', 1)
+          .single();
+
+        if (error || !data || !data.video_id) return;
+
+        document.getElementById('now-playing-title').innerHTML = data.title;
+        document.getElementById('now-playing-channel').textContent = `${data.channel} • پخش زنده استودیو کلاب‌هاوس`;
+        document.getElementById('footer-title').innerHTML = data.title;
+        applyNowPlayingDedication(data.dedication || '');
+
+        if (forceReload || lastSyncedVideoId !== data.video_id) {
+          lastSyncedVideoId = data.video_id;
+          const elapsedSec = Math.max(0, Math.floor((Date.now() - new Date(data.started_at).getTime()) / 1000));
+          const iframe = document.getElementById('yt-iframe');
+          iframe.src = `https://www.youtube.com/embed/${data.video_id}?autoplay=1&start=${elapsedSec}&enablejsapi=1&rel=0&playsinline=1&origin=${encodeURIComponent(window.location.origin)}`;
+          iframe.onload = () => {
+            iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*');
+          };
+          isPlaying = data.is_playing;
+          document.getElementById('play-pause-btn').textContent = isPlaying ? '❚❚' : '▶';
+        }
+      } catch (_) {}
+    }
 
     async function signInWithGoogle() {
       const { error } = await supabaseClient.auth.signInWithOAuth({
@@ -516,7 +483,7 @@
     function updateDedicationPreview() {
       const val = getDedicationValue();
       const preview = document.getElementById('dedication-preview');
-      preview.textContent = val ? `تقدیم به: ${val}` : 'با هر انتخاب، پیغام تقدیم همراه موزیک ثبت می‌شود';
+      preview.textContent = val ? `تقدیم به: ${val}` : 'با افزودن به صف، پیغام تقدیم ثبت می‌شود';
     }
 
     function applyNowPlayingDedication(dedicationText) {
@@ -630,6 +597,10 @@
       applyNowPlayingDedication(item.dedication || '');
       isPlaying = true;
       document.getElementById('play-pause-btn').textContent = '❚❚';
+
+      if (isHostBroadcaster) {
+        broadcastLiveState(item, item.dedication || '', true);
+      }
 
       if (dbEnabled && item.id && !String(item.id).startsWith('req_')) {
         supabaseClient.from('radio_queue').delete().eq('id', item.id).then(() => {});
@@ -788,10 +759,7 @@
         const res = await fetch(url);
         const data = await res.json();
 
-        if (data.error) {
-          document.getElementById('now-playing-title').textContent = 'خطای یوتیوب: ' + data.error.message;
-          return;
-        }
+        if (data.error) return;
 
         if (data.nextPageToken) {
           nextPageToken = data.nextPageToken;
@@ -817,7 +785,7 @@
         playlist = playlist.concat(freshTracks);
         renderList();
 
-        if (autoStartFirst && playlist.length > 0) {
+        if (autoStartFirst && playlist.length > 0 && isHostBroadcaster) {
           playIndex(0, false);
         }
       } catch (err) {
@@ -857,7 +825,7 @@
       activeGenreKey = btnElement.getAttribute('data-genre');
       switchViewTab('catalog');
       document.getElementById('list-heading').textContent = `پلی‌لیست: ${btnElement.textContent}`;
-      loadMoreEndlessTracks(true, true);
+      loadMoreEndlessTracks(true, isHostBroadcaster);
     }
 
     function searchYouTube(e) {
@@ -869,7 +837,7 @@
       customSearchQuery = query;
       switchViewTab('catalog');
       document.getElementById('list-heading').textContent = `نتایج: "${query}"`;
-      loadMoreEndlessTracks(true, true);
+      loadMoreEndlessTracks(true, isHostBroadcaster);
     }
 
     function renderList() {
@@ -879,7 +847,7 @@
 
       playlist.forEach((item, index) => {
         const div = document.createElement('div');
-        div.className = `glass rounded-2xl p-3 flex items-center justify-between gap-2 hover:border-amber-400/40 transition ${index === currentIndex ? 'active-track' : ''}`;
+        div.className = `glass rounded-2xl p-3 flex items-center justify-between gap-2 hover:border-amber-400/40 transition ${index === currentIndex && isHostBroadcaster ? 'active-track' : ''}`;
         div.innerHTML = `
           <div onclick="playIndex(${index}, true)" class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
             <span class="text-[11px] font-bold text-zinc-500 w-5 text-center shrink-0">${index + 1}</span>
@@ -894,7 +862,7 @@
               + صف
             </button>
             <button onclick="playIndex(${index}, true)" class="w-8 h-8 rounded-full bg-violet-600/25 text-violet-200 flex items-center justify-center text-xs cursor-pointer">
-              ${index === currentIndex ? '🔊' : '▶'}
+              ▶
             </button>
           </div>
         `;
@@ -906,6 +874,7 @@
       if (playlist.length === 0) return;
       currentIndex = index;
       const track = playlist[index];
+      const dedicationText = useDedication ? getDedicationValue() : '';
       const iframe = document.getElementById('yt-iframe');
 
       iframe.src = `https://www.youtube.com/embed/${track.videoId}?autoplay=1&enablejsapi=1&rel=0&playsinline=1&origin=${encodeURIComponent(window.location.origin)}`;
@@ -917,10 +886,14 @@
       document.getElementById('now-playing-title').innerHTML = track.title;
       document.getElementById('now-playing-channel').textContent = track.channel;
       document.getElementById('footer-title').innerHTML = track.title;
-      applyNowPlayingDedication(useDedication ? getDedicationValue() : '');
+      applyNowPlayingDedication(dedicationText);
       isPlaying = true;
       document.getElementById('play-pause-btn').textContent = '❚❚';
       renderList();
+
+      if (isHostBroadcaster) {
+        broadcastLiveState(track, dedicationText, true);
+      }
 
       if (isInfiniteMode && (playlist.length - currentIndex) <= 6) {
         loadMoreEndlessTracks(false, false);
@@ -973,22 +946,23 @@
       sendYTCommand('setVolume', [parseInt(vol, 10)]);
     }
 
-    function toggleRadioMode() {
-      isInfiniteMode = !isInfiniteMode;
-      const btn = document.getElementById('radio-mode-btn');
-      if (isInfiniteMode) {
-        btn.className = 'hidden sm:flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 text-emerald-300 transition cursor-pointer';
-        btn.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span><span>پخش بی‌نهایت: روشن</span>';
-      } else {
-        btn.className = 'hidden sm:flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border border-zinc-600 bg-zinc-800 text-zinc-400 transition cursor-pointer';
-        btn.innerHTML = '<span>پخش بی‌نهایت: خاموش</span>';
-      }
-    }
-
     window.addEventListener('DOMContentLoaded', () => {
+      updateHostUI();
       renderRequestQueue();
       syncQueueFromCloud();
-      loadMoreEndlessTracks(true, true);
+      loadMoreEndlessTracks(true, isHostBroadcaster);
+
+      if (!isHostBroadcaster) {
+        syncWithStudioLive(true);
+      }
+
+      // همگام‌سازی مداوم صف و پخش زنده استودیو هر ۶ ثانیه برای همه شنوندگان
+      setInterval(() => {
+        syncQueueFromCloud();
+        if (!isHostBroadcaster) {
+          syncWithStudioLive(false);
+        }
+      }, 6000);
     });
   </script>
 </body>
