@@ -139,7 +139,7 @@
     <!-- Search Box -->
     <section class="glass rounded-3xl p-4 sm:p-5">
       <form onsubmit="searchYouTube(event)" class="flex gap-2">
-        <input id="yt-search-input" type="text" placeholder="جستجوی نام هر آهنگ، خواننده یا سبک در کل یوتیوب..." class="w-full glass rounded-2xl px-4 py-3 text-sm text-white placeholder-zinc-400 focus:outline-none focus:border-violet-500" required />
+        <input id="yt-search-input" type="text" placeholder="نام آهنگ، خواننده یا سبک را جستجو و به صف اضافه کنید..." class="w-full glass rounded-2xl px-4 py-3 text-sm text-white placeholder-zinc-400 focus:outline-none focus:border-violet-500" required />
         <button type="submit" id="search-btn" class="bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm px-6 py-3 rounded-2xl shadow-lg shadow-violet-600/30 transition shrink-0 cursor-pointer">
           جستجو
         </button>
@@ -162,28 +162,43 @@
       <div class="space-y-2 text-center sm:text-right flex-1 w-full">
         <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
           <span class="text-[11px] font-bold text-violet-300 bg-violet-500/15 px-2.5 py-1 rounded-full">در حال پخش روی رادیو مجازی امّا واقعی</span>
-          <span id="queue-badge" class="text-[11px] text-emerald-300 bg-emerald-500/10 px-2.5 py-1 rounded-full">تزریق خودکار آهنگ‌های جدید فعال است</span>
+          <span id="queue-badge" class="text-[11px] text-emerald-300 bg-emerald-500/10 px-2.5 py-1 rounded-full">صف و امتیازدهی فعال</span>
         </div>
         <h3 id="now-playing-title" class="text-base sm:text-lg font-bold text-white leading-snug">در حال اتصال به بانک موسیقی...</h3>
         <p id="now-playing-channel" class="text-xs text-zinc-400">آماده پخش ۲۴ ساعته بدون تکرار</p>
-        <div class="pt-1 flex items-center justify-center sm:justify-start gap-2">
+        <div class="pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-2">
           <button onclick="nextTrack()" class="text-xs bg-white/10 hover:bg-white/20 text-white px-3.5 py-1.5 rounded-xl transition cursor-pointer">
             آهنگ بعدی ⏭
           </button>
-          <button onclick="loadMoreEndlessTracks(true)" class="text-xs bg-violet-600/25 hover:bg-violet-600/40 text-violet-200 px-3.5 py-1.5 rounded-xl transition cursor-pointer">
-            + دریافت ۲۵ آهنگ جدید به صف
+          <button onclick="switchViewTab('requests')" class="text-xs bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/30 px-3.5 py-1.5 rounded-xl transition cursor-pointer">
+            مشاهده صف، امتیاز و زمان پخش
           </button>
         </div>
       </div>
     </section>
 
-    <!-- Track Queue List -->
+    <!-- View Mode Switcher (Catalog vs Request Queue & Voting) -->
     <section class="space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 id="list-heading" class="text-sm font-bold text-zinc-300">پلی‌لیست: ریمیکس و دیپ هاوس ایرانی</h3>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 bg-black/30 p-1 rounded-2xl border border-white/10">
+          <button id="tab-catalog" onclick="switchViewTab('catalog')" class="view-tab tab-active text-xs font-bold px-4 py-2 rounded-xl transition cursor-pointer">
+            لیست ژانر و جستجو
+          </button>
+          <button id="tab-requests" onclick="switchViewTab('requests')" class="view-tab text-zinc-400 hover:text-white text-xs font-bold px-4 py-2 rounded-xl transition cursor-pointer">
+            صف درخواست و امتیاز (<span id="req-count-badge">0</span>)
+          </button>
+        </div>
+
         <span id="queue-count" class="text-xs text-zinc-400"></span>
       </div>
+
+      <h3 id="list-heading" class="text-sm font-bold text-zinc-300">پلی‌لیست بی‌پایان: ریمیکس و دیپ هاوس ایرانی</h3>
+
+      <!-- Catalog Grid -->
       <div id="track-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+      <!-- Request Queue & Voting Grid -->
+      <div id="request-queue-list" class="hidden space-y-2.5"></div>
     </section>
 
   </main>
@@ -347,6 +362,8 @@
       ]
     };
 
+    let currentUser = null;
+
     async function signInWithGoogle() {
       const { error } = await supabaseClient.auth.signInWithOAuth({
         provider: 'google',
@@ -361,6 +378,7 @@
     }
 
     function updateAuthUI(user) {
+      currentUser = user;
       const loginBtn = document.getElementById('login-btn');
       const userProfile = document.getElementById('user-profile');
       if (user) {
@@ -389,6 +407,208 @@
     let isInfiniteMode = true;
     let isPlaying = true;
     let isLoadingMore = false;
+    let activeViewTab = 'catalog';
+
+    // صف درخواست‌های کاربران با امتیاز و مدت‌زمان تقریبی
+    let requestedQueue = JSON.parse(localStorage.getItem('mav_requested_queue') || '[]');
+    let dbEnabled = false;
+
+    async function syncQueueFromCloud() {
+      try {
+        const { data, error } = await supabaseClient
+          .from('radio_queue')
+          .select('*')
+          .order('votes', { ascending: false })
+          .order('created_at', { ascending: true });
+
+        if (!error && Array.isArray(data)) {
+          dbEnabled = true;
+          requestedQueue = data;
+          localStorage.setItem('mav_requested_queue', JSON.stringify(requestedQueue));
+          renderRequestQueue();
+        }
+      } catch (_) {}
+    }
+
+    async function addToRequestQueue(track, autoSwitch = false) {
+      const requesterName = currentUser?.user_metadata?.full_name || currentUser?.email?.split('@')[0] || 'شنونده اتاق';
+      const existing = requestedQueue.find(r => r.video_id === track.videoId);
+
+      if (existing) {
+        await upvoteRequest(existing.id || existing.video_id);
+        if (autoSwitch) switchViewTab('requests');
+        return;
+      }
+
+      const newItem = {
+        id: 'req_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        video_id: track.videoId,
+        title: track.title,
+        channel: track.channel,
+        thumb: track.thumb,
+        votes: 1,
+        requested_by: requesterName,
+        duration_sec: 210,
+        created_at: new Date().toISOString()
+      };
+
+      requestedQueue.push(newItem);
+      sortAndSaveQueue();
+      renderRequestQueue();
+
+      if (dbEnabled) {
+        try {
+          await supabaseClient.from('radio_queue').insert([{
+            video_id: newItem.video_id,
+            title: newItem.title,
+            channel: newItem.channel,
+            thumb: newItem.thumb,
+            votes: newItem.votes,
+            requested_by: newItem.requested_by,
+            duration_sec: newItem.duration_sec
+          }]);
+          await syncQueueFromCloud();
+        } catch (_) {}
+      }
+
+      if (autoSwitch) switchViewTab('requests');
+    }
+
+    async function upvoteRequest(itemId) {
+      const target = requestedQueue.find(r => String(r.id) === String(itemId) || r.video_id === itemId);
+      if (!target) return;
+
+      target.votes = (target.votes || 1) + 1;
+      sortAndSaveQueue();
+      renderRequestQueue();
+
+      if (dbEnabled && target.id && !String(target.id).startsWith('req_')) {
+        try {
+          await supabaseClient
+            .from('radio_queue')
+            .update({ votes: target.votes })
+            .eq('id', target.id);
+        } catch (_) {}
+      }
+    }
+
+    function playRequestedTrack(itemId) {
+      const idx = requestedQueue.findIndex(r => String(r.id) === String(itemId) || r.video_id === itemId);
+      if (idx === -1) return;
+      const item = requestedQueue[idx];
+
+      // اگر کاربر در صف درخواست روی پخش زد، آن آهنگ را پخش و از صف در حال انتظار خارج می‌کنیم
+      requestedQueue.splice(idx, 1);
+      sortAndSaveQueue();
+
+      const iframe = document.getElementById('yt-iframe');
+      iframe.src = `https://www.youtube.com/embed/${item.video_id}?autoplay=1&enablejsapi=1&rel=0&playsinline=1&origin=${encodeURIComponent(window.location.origin)}`;
+      iframe.onload = () => {
+        iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*');
+      };
+      document.getElementById('now-playing-title').innerHTML = item.title;
+      document.getElementById('now-playing-channel').textContent = `${item.channel} • درخواست: ${item.requested_by}`;
+      document.getElementById('footer-title').innerHTML = item.title;
+      isPlaying = true;
+      document.getElementById('play-pause-btn').textContent = '❚❚';
+
+      if (dbEnabled && item.id && !String(item.id).startsWith('req_')) {
+        supabaseClient.from('radio_queue').delete().eq('id', item.id).then(() => {});
+      }
+
+      renderRequestQueue();
+    }
+
+    function sortAndSaveQueue() {
+      requestedQueue.sort((a, b) => {
+        if ((b.votes || 1) !== (a.votes || 1)) return (b.votes || 1) - (a.votes || 1);
+        return new Date(a.created_at || 0) - new Date(b.created_at || 0);
+      });
+      localStorage.setItem('mav_requested_queue', JSON.stringify(requestedQueue));
+    }
+
+    function formatEtaText(positionIndex) {
+      // برآورد تقریبی زمان پخش بر اساس میانگین ~۳.۵ دقیقه برای هر آهنگ جلویی
+      const totalSecondsAhead = positionIndex * 210;
+      if (positionIndex === 0) return 'نوبت بعدی (پخش به‌زودی)';
+      const mins = Math.max(1, Math.round(totalSecondsAhead / 60));
+      return `پخش حدوداً در ${mins} دقیقه دیگر`;
+    }
+
+    function renderRequestQueue() {
+      sortAndSaveQueue();
+      document.getElementById('req-count-badge').textContent = requestedQueue.length;
+      const container = document.getElementById('request-queue-list');
+      container.innerHTML = '';
+
+      if (requestedQueue.length === 0) {
+        container.innerHTML = `
+          <div class="glass rounded-2xl p-6 text-center space-y-2">
+            <p class="text-sm font-bold text-zinc-200">هنوز آهنگی در صف درخواست ثبت نشده است</p>
+            <p class="text-xs text-zinc-400">از تب «لیست ژانر و جستجو» یا کادر جستجو، روی دکمه «+ صف» بزنید تا آهنگ به صف امتیازدهی اضافه شود و زمان پخشش نمایش داده شود.</p>
+          </div>
+        `;
+        return;
+      }
+
+      requestedQueue.forEach((item, idx) => {
+        const etaText = formatEtaText(idx);
+        const row = document.createElement('div');
+        row.className = 'glass rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-white/10';
+        row.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-7 h-7 rounded-xl bg-violet-600/25 text-violet-300 text-xs font-black flex items-center justify-center shrink-0">
+              #${idx + 1}
+            </span>
+            <img src="${item.thumb || 'https://i.ytimg.com/vi/' + item.video_id + '/mqdefault.jpg'}" class="w-16 h-12 rounded-xl object-cover shrink-0" />
+            <div class="min-w-0">
+              <h4 class="text-xs sm:text-sm font-bold text-white truncate">${item.title}</h4>
+              <div class="flex flex-wrap items-center gap-2 mt-1">
+                <span class="text-[11px] text-zinc-400 truncate">${item.channel}</span>
+                <span class="text-[11px] text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md font-semibold">${etaText}</span>
+                <span class="text-[11px] text-zinc-500">درخواست: ${item.requested_by || 'شنونده'}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 shrink-0">
+            <button onclick="upvoteRequest('${item.id || item.video_id}')" class="flex items-center gap-1.5 bg-violet-600/20 hover:bg-violet-600/35 border border-violet-500/40 text-violet-200 text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer">
+              <span>▲</span>
+              <span>${item.votes || 1} امتیاز</span>
+            </button>
+            <button onclick="playRequestedTrack('${item.id || item.video_id}')" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer">
+              پخش ▶
+            </button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function switchViewTab(tabName) {
+      activeViewTab = tabName;
+      document.querySelectorAll('.view-tab').forEach(t => {
+        t.classList.remove('tab-active');
+        t.classList.add('text-zinc-400');
+      });
+      const trackListEl = document.getElementById('track-list');
+      const reqListEl = document.getElementById('request-queue-list');
+
+      if (tabName === 'requests') {
+        document.getElementById('tab-requests').classList.add('tab-active');
+        document.getElementById('tab-requests').classList.remove('text-zinc-400');
+        trackListEl.classList.add('hidden');
+        reqListEl.classList.remove('hidden');
+        document.getElementById('list-heading').textContent = 'صف درخواست‌ها، امتیازدهی و زمان تقریبی پخش';
+        renderRequestQueue();
+      } else {
+        document.getElementById('tab-catalog').classList.add('tab-active');
+        document.getElementById('tab-catalog').classList.remove('text-zinc-400');
+        reqListEl.classList.add('hidden');
+        trackListEl.classList.remove('hidden');
+        document.getElementById('list-heading').textContent = 'لیست موزیک‌های آماده پخش';
+      }
+    }
 
     function sendYTCommand(func, args = []) {
       const iframe = document.getElementById('yt-iframe');
@@ -518,6 +738,7 @@
 
       customSearchMode = false;
       activeGenreKey = btnElement.getAttribute('data-genre');
+      switchViewTab('catalog');
       document.getElementById('list-heading').textContent = `پلی‌لیست بی‌پایان: ${btnElement.textContent}`;
       loadMoreEndlessTracks(true, true);
     }
@@ -529,31 +750,36 @@
 
       customSearchMode = true;
       customSearchQuery = query;
+      switchViewTab('catalog');
       document.getElementById('list-heading').textContent = `جستجوی بی‌پایان: "${query}"`;
       loadMoreEndlessTracks(true, true);
     }
 
     function renderList() {
       const container = document.getElementById('track-list');
-      document.getElementById('queue-count').textContent = `${playlist.length} ترک بارگذاری شده (ادامه نامحدود)`;
+      document.getElementById('queue-count').textContent = `${playlist.length} ترک آماده`;
       container.innerHTML = '';
 
       playlist.forEach((item, index) => {
         const div = document.createElement('div');
-        div.onclick = () => playIndex(index);
-        div.className = `glass rounded-2xl p-3 flex items-center justify-between gap-3 hover:border-violet-500/50 transition cursor-pointer ${index === currentIndex ? 'active-track' : ''}`;
+        div.className = `glass rounded-2xl p-3 flex items-center justify-between gap-2 hover:border-violet-500/50 transition ${index === currentIndex ? 'active-track' : ''}`;
         div.innerHTML = `
-          <div class="flex items-center gap-3 truncate">
+          <div onclick="playIndex(${index})" class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
             <span class="text-[11px] font-bold text-zinc-500 w-5 text-center shrink-0">${index + 1}</span>
             <img src="${item.thumb}" class="w-16 h-12 rounded-xl object-cover shrink-0" />
-            <div class="truncate">
+            <div class="min-w-0">
               <h4 class="text-xs sm:text-sm font-bold text-white truncate">${item.title}</h4>
               <p class="text-[11px] text-zinc-400 mt-0.5 truncate">${item.channel}</p>
             </div>
           </div>
-          <span class="w-8 h-8 rounded-full bg-violet-600/25 text-violet-300 flex items-center justify-center text-xs shrink-0">
-            ${index === currentIndex ? '🔊' : '▶'}
-          </span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="event.stopPropagation(); addToRequestQueue(playlist[${index}], true)" title="افزودن به صف درخواست و امتیازدهی" class="text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-400/30 px-2.5 py-1.5 rounded-xl transition cursor-pointer">
+              + صف
+            </button>
+            <button onclick="playIndex(${index})" class="w-8 h-8 rounded-full bg-violet-600/25 text-violet-300 flex items-center justify-center text-xs cursor-pointer">
+              ${index === currentIndex ? '🔊' : '▶'}
+            </button>
+          </div>
         `;
         container.appendChild(div);
       });
@@ -596,6 +822,14 @@
     }
 
     async function nextTrack() {
+      // اگر در صف درخواست آهنگی با امتیاز ثبت شده باشد، اولویت با بالاترین امتیاز صف است
+      if (requestedQueue.length > 0) {
+        sortAndSaveQueue();
+        const topItem = requestedQueue[0];
+        playRequestedTrack(topItem.id || topItem.video_id);
+        return;
+      }
+
       if (playlist.length === 0) return;
       const nextIdx = currentIndex + 1;
 
@@ -635,6 +869,8 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      renderRequestQueue();
+      syncQueueFromCloud();
       loadMoreEndlessTracks(true, true);
     });
   </script>
